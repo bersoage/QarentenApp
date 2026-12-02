@@ -89,7 +89,13 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
         val mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_DRAWER
         val groupId = intent.getStringExtra(EXTRA_ID)
         val s = Repo.config.value.settings
-        lifecycleScope.launch { if (Repo.apps.value.isEmpty()) Repo.refresh() }
+        lifecycleScope.launch {
+            if (Repo.apps.value.isEmpty()) {
+                // Ventana de un grupo: primero solo sus apps (al toque), después la lista completa
+                if (mode == MODE_GROUP) Repo.config.value.groups.firstOrNull { it.id == groupId }?.let { Repo.preload(it.packages) }
+                Repo.refresh()
+            }
+        }
         setContent {
             QTheme {
                 // Grupo protegido: su huella o contraseña reemplaza a la contraseña general
@@ -154,7 +160,8 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
         val map = apps.associateBy { it.pkg }
         val g = config.groups.firstOrNull { it.id == groupId }
         val rows = g?.packages?.mapNotNull { map[it] }?.sortedBy { it.label.lowercase() } ?: emptyList()
-        val pending = g?.packages?.count { it !in map } ?: 0
+        // Con la lista todavía vacía no se sabe qué falta: no mostrar «pendientes» de mentira
+        val pending = if (apps.isEmpty()) 0 else g?.packages?.count { it !in map } ?: 0
 
         confirm?.let { SystemConfirmDialog(it, onDismiss = { confirmState.value = null }) }
 

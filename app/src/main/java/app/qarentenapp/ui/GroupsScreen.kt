@@ -179,8 +179,11 @@ fun GroupsScreen(vm: MainViewModel, open: (String) -> Unit, created: (String) ->
 @Composable
 private fun StatusChips(vm: MainViewModel, mode: Mode?, lastBackup: Long, auto: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val (label, color) = when (mode) {
-            null -> "Detectando…" to MaterialTheme.colorScheme.outline
+        // La verificación corre de fondo: el chip solo lo cuenta, sin bloquear nada
+        val detecting by vm.detecting.collectAsState()
+        val (label, color) = if (detecting && mode != Mode.ROOT && mode != Mode.SHIZUKU) "Verificando…" to MaterialTheme.colorScheme.outline
+        else when (mode) {
+            null -> "Verificando…" to MaterialTheme.colorScheme.outline
             Mode.ROOT -> "Root activo" to androidx.compose.ui.graphics.Color(0xFF2E7D3A)
             Mode.SHIZUKU -> "Shizuku activo" to androidx.compose.ui.graphics.Color(0xFF2E7D3A)
             Mode.NONE -> "Sin root ni Shizuku" to MaterialTheme.colorScheme.error

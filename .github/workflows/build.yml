@@ -26,6 +26,8 @@ jobs:
 
       - name: Compilar APK
         shell: bash
+        env:
+          BETA: ${{ github.run_number }}
         run: |
           set -o pipefail
           gradle :app:assembleRelease --console=plain 2>&1 | tee build.log

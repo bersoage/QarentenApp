@@ -76,19 +76,48 @@ object Repo {
 
     // ---------------- Modo ----------------
 
-    suspend fun detectMode(): Mode {
-        _mode.value = null
-        val m = Freezer.detect(enumValueOf(_config.value.settings.modePref))
-        _mode.value = m
-        return m
+    /** true mientras verifica root o Shizuku (en segundo plano; no bloquea la interfaz). */
+    private val _detecting = MutableStateFlow(false)
+    val detecting = _detecting.asStateFlow()
+
+    private val detectLock = Mutex()
+
+    /**
+     * Verifica root o Shizuku. Mientras tanto se conserva el último modo conocido
+     * (no parpadea a «Detectando…»), y dos pedidos juntos no lanzan dos `su`.
+     */
+    suspend fun detectMode(): Mode = detectLock.withLock {
+        _detecting.value = true
+        try {
+            val m = Freezer.detect(enumValueOf(_config.value.settings.modePref))
+            _mode.value = m
+            m
+        } finally {
+            _detecting.value = false
+        }
     }
 
     suspend fun ensureMode(): Mode {
-        val m = _mode.value
-        return if (m == null || m == Mode.NONE) detectMode() else m
+        _mode.value?.let { if (it != Mode.NONE) return it }
+        // Si ya hay una verificación en curso, se espera su resultado en vez de lanzar otra
+        if (detectLock.isLocked) {
+            detectLock.withLock { }
+            _mode.value?.let { if (it != Mode.NONE) return it }
+        }
+        return detectMode()
     }
 
     // ---------------- Apps ----------------
+
+    /**
+     * Carga rápida de unas pocas apps (por ejemplo, las de un grupo) cuando todavía no se leyó la lista completa.
+     * No pisa la lista completa si ya llegó.
+     */
+    suspend fun preload(pkgs: Collection<String>) {
+        if (_apps.value.isNotEmpty() || pkgs.isEmpty()) return
+        val some = withContext(Dispatchers.IO) { source.entries(pkgs) }
+        _apps.compareAndSet(emptyList(), some)
+    }
 
     suspend fun refresh() {
         _apps.value = withContext(Dispatchers.IO) { source.list() }

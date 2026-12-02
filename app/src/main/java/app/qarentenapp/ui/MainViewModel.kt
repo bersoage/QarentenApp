@@ -7,11 +7,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.qarentenapp.BuildConfig
 import app.qarentenapp.core.Freezer
 import app.qarentenapp.core.GroupLock
 import app.qarentenapp.core.Mode
 import app.qarentenapp.core.Repo
 import app.qarentenapp.core.Security
+import app.qarentenapp.core.Updater
 import app.qarentenapp.data.AppDetails
 import app.qarentenapp.data.AppSettings
 import app.qarentenapp.data.Config
@@ -19,7 +21,10 @@ import app.qarentenapp.data.Group
 import app.qarentenapp.data.IconCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -34,6 +39,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val auth = AuthState()
     val apps = Repo.apps
     val mode = Repo.mode
+    val detecting = Repo.detecting
     val busy = Repo.busy
     val messages = Repo.messages
 
@@ -58,22 +64,61 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
+            // La lista no necesita root: se muestra al toque.
+            Repo.refresh()
+            _loaded.value = true
+            checkRequarantine()
+            // Root o Shizuku se verifican en segundo plano, sin bloquear nada.
             Repo.detectMode()
             Repo.refreezeIfPending()
-            Repo.refresh()
-            checkRequarantine()
-            _loaded.value = true
+            checkForUpdate(force = false)
         }
     }
 
     fun onResume() {
         if (!_loaded.value) return
         viewModelScope.launch {
-            if (Repo.mode.value == Mode.NONE) Repo.detectMode()
             Repo.refresh()
             checkRequarantine()
+            if (Repo.mode.value == Mode.NONE) Repo.detectMode()
         }
     }
+
+    // ---------------- Versión nueva ----------------
+
+    /** Beta nueva disponible para mostrar en el cartel (null si no hay o se descartó). */
+    val updateBanner = Repo.config.map { c ->
+        val n = c.settings.availableBeta
+        if (c.settings.checkUpdates && n > BuildConfig.BETA && BuildConfig.BETA > 0 && n != c.settings.dismissedBeta) n else null
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val _checkingUpdate = MutableStateFlow(false)
+    val checkingUpdate = _checkingUpdate.asStateFlow()
+
+    /** Consulta GitHub. Automático: como mucho una vez por día. [force]: botón «Buscar ahora». */
+    fun checkForUpdate(force: Boolean) {
+        val s = Repo.config.value.settings
+        val now = System.currentTimeMillis()
+        if (!force && (!s.checkUpdates || now - s.lastUpdateCheck < Updater.INTERVAL_MS)) return
+        if (_checkingUpdate.value) return
+        _checkingUpdate.value = true
+        viewModelScope.launch {
+            val latest = Updater.latestBeta()
+            _checkingUpdate.value = false
+            if (latest == null) { if (force) Repo.say("No se pudo consultar. Revisá la conexión."); return@launch }
+            Repo.update(backup = false) {
+                it.copy(settings = it.settings.copy(lastUpdateCheck = now, availableBeta = latest,
+                    // «Buscar ahora» vuelve a mostrar un aviso descartado
+                    dismissedBeta = if (force) 0 else it.settings.dismissedBeta))
+            }
+            if (force) Repo.say(if (latest > BuildConfig.BETA) "Hay una versión nueva: beta $latest" else "Ya tenés la última versión (beta ${BuildConfig.BETA})")
+        }
+    }
+
+    fun dismissUpdate(beta: Int) = Repo.update(backup = false) { it.copy(settings = it.settings.copy(dismissedBeta = beta)) }
+
+    fun openUpdateDownload(beta: Int) = Updater.openInChrome(ctx, Updater.apkUrl(beta))
+    fun openUpdateNotes(beta: Int) = Updater.openInChrome(ctx, Updater.releaseUrl(beta))
 
     fun onStop() {
         if (Security.appLocked(Repo.config.value.settings)) _locked.value = true

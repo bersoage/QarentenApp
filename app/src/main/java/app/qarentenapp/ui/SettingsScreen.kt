@@ -77,13 +77,14 @@ fun SettingsScreen(vm: MainViewModel) {
 
         // ---------- Modo ----------
         Section("Cómo congela")
-        val status = when (mode) {
-            null -> "Detectando…"
+        val detecting by vm.detecting.collectAsState()
+        val status = if (detecting && mode != Mode.ROOT && mode != Mode.SHIZUKU) "Verificando root o Shizuku…" else when (mode) {
+            null -> "Verificando root o Shizuku…"
             Mode.ROOT -> "Usando root"
             Mode.SHIZUKU -> "Usando Shizuku"
             Mode.NONE -> "Sin root ni Shizuku: no se puede congelar"
         }
-        Text(status, color = if (mode == Mode.NONE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        Text(status, color = if (mode == Mode.NONE && !detecting) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         ModePref.entries.forEach { p ->
             val label = when (p) {
@@ -93,7 +94,7 @@ fun SettingsScreen(vm: MainViewModel) {
             }
             Radio(label, s.modePref == p.name) { vm.updateSettings { it.copy(modePref = p.name) } }
         }
-        if (mode == Mode.NONE) {
+        if (mode == Mode.NONE && !detecting) {
             Text("Shizuku no está activo.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp))
             Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -248,6 +249,18 @@ fun SettingsScreen(vm: MainViewModel) {
         }
         ToggleRow("Volver a congelar al reiniciar", "Al prender el celular, vuelve a congelar las apps que descongelaste desde Q'App. Con Shizuku, lo hace apenas Shizuku esté activo.", s.refreezeOnBoot) { on ->
             vm.updateSettings { it.copy(refreezeOnBoot = on) }
+        }
+
+        // ---------- Versiones nuevas de Q'App ----------
+        Section("Versiones nuevas de Q'App")
+        ToggleRow("Avisar versiones nuevas", "Una vez por día consulta en GitHub si hay una beta nueva. No manda ningún dato.", s.checkUpdates) { on ->
+            vm.updateSettings { it.copy(checkUpdates = on) }
+        }
+        val checking by vm.checkingUpdate.collectAsState()
+        Note(if (BuildConfig.BETA > 0) "Tenés instalada la beta ${BuildConfig.BETA}." else "Versión de desarrollo (sin número de beta).")
+        OutlinedButton(onClick = { vm.checkForUpdate(force = true) }, enabled = !checking,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+            Text(if (checking) "Buscando…" else "Buscar ahora")
         }
 
         // ---------- Avanzado ----------

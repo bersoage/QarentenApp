@@ -9,12 +9,16 @@ android {
     namespace = "app.qarentenapp"
     compileSdk = 35
 
+    // Número de beta: lo pone GitHub Actions al compilar (BETA = número de corrida). Compilado a mano queda en 0.
+    val beta = System.getenv("BETA")?.toIntOrNull() ?: 0
+
     defaultConfig {
         applicationId = "app.qarentenapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.6.2-beta15"
+        versionCode = if (beta > 0) beta else 1
+        versionName = if (beta > 0) "beta-$beta" else "dev"
+        buildConfigField("int", "BETA", "$beta")
     }
 
     // Clave fija para las betas: así cada versión nueva se instala encima sin borrar tu configuración.

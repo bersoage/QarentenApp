@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
@@ -122,7 +123,11 @@ fun QRoot(vm: MainViewModel) {
             }
         },
     ) { pad ->
-        NavHost(nav, startDestination = "groups", modifier = Modifier.padding(pad)) {
+      Column(Modifier.padding(pad)) {
+        // Aviso de versión nueva
+        val upd by vm.updateBanner.collectAsState()
+        upd?.let { n -> UpdateBanner(n, onNotes = { vm.openUpdateNotes(n) }, onDownload = { vm.openUpdateDownload(n) }, onDismiss = { vm.dismissUpdate(n) }) }
+        NavHost(nav, startDestination = "groups", modifier = Modifier.weight(1f)) {
             composable("groups") {
                 GroupsScreen(vm,
                     open = { nav.navigate("group/$it") },
@@ -144,6 +149,27 @@ fun QRoot(vm: MainViewModel) {
             composable("app/{pkg}", arguments = listOf(navArgument("pkg") { type = NavType.StringType })) {
                 val pkg = it.arguments?.getString("pkg") ?: return@composable
                 AppDetailScreen(vm, pkg, back = { nav.popBackStack() })
+            }
+        }
+      }
+    }
+}
+
+/** Cartel arriba de todo: hay una beta nueva de Q'App. */
+@Composable
+private fun UpdateBanner(beta: Int, onNotes: () -> Unit, onDownload: () -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.Surface(
+        color = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("❄️ Hay beta $beta", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer)
+            TextButton(onClick = onNotes) { Text("Novedades") }
+            TextButton(onClick = onDownload) { Text("Descargar") }
+            androidx.compose.material3.IconButton(onClick = onDismiss) {
+                Icon(Icons.Filled.Close, contentDescription = "Cerrar aviso",
+                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
     }
@@ -177,7 +203,7 @@ fun Splash() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(18.dp), color = Ice, strokeWidth = 2.5.dp)
             Spacer(Modifier.width(10.dp))
-            Text("Buscando root o Shizuku…", color = Color(0xFFBFD3F2), fontSize = 13.sp)
+            Text("Cargando tus apps…", color = Color(0xFFBFD3F2), fontSize = 13.sp)
         }
         Spacer(Modifier.height(48.dp))
         Text("por Bernardo Soage", color = Color(0xFF7F95C2), fontSize = 12.sp)

@@ -47,6 +47,27 @@ class AppsSource(private val context: Context) {
         }.sortedBy { it.label.lowercase() }
     }
 
+    /** Lee solo las apps pedidas (las que no están instaladas se omiten). Mucho más rápido que [list]. */
+    @Suppress("DEPRECATION")
+    fun entries(pkgs: Collection<String>): List<AppEntry> {
+        val protected = Protected.set(context)
+        return pkgs.distinct().mapNotNull { p ->
+            val ai = runCatching { pm.getApplicationInfo(p, PackageManager.MATCH_DISABLED_COMPONENTS) }.getOrNull() ?: return@mapNotNull null
+            val hasLauncher = runCatching {
+                val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(p)
+                pm.queryIntentActivities(i, PackageManager.MATCH_DISABLED_COMPONENTS).isNotEmpty()
+            }.getOrDefault(false)
+            AppEntry(
+                pkg = p,
+                label = runCatching { ai.loadLabel(pm).toString() }.getOrDefault(p),
+                isSystem = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
+                hasLauncher = hasLauncher,
+                frozen = isFrozen(ai),
+                protected = p in protected,
+            )
+        }.sortedBy { it.label.lowercase() }
+    }
+
     fun isInstalled(pkg: String): Boolean = runCatching {
         pm.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS); true
     }.getOrDefault(false)

@@ -75,6 +75,14 @@ data class AppSettings(
     val autoRequarantine: Boolean = false,
     /** Al prender el celular, volver a congelar las apps que se descongelaron desde Q'App. */
     val refreezeOnBoot: Boolean = false,
+    // Versiones nuevas de Q'App
+    /** Consultar en GitHub si hay una beta nueva (como mucho una vez por día). */
+    val checkUpdates: Boolean = true,
+    val lastUpdateCheck: Long = 0L,
+    /** Última beta publicada que se encontró en GitHub. */
+    val availableBeta: Int = 0,
+    /** Beta cuyo aviso se cerró con la ✕. */
+    val dismissedBeta: Int = 0,
     // Avanzado
     val forceRestartLauncher: Boolean = false,
     // Backup
