@@ -126,7 +126,8 @@ fun QRoot(vm: MainViewModel) {
       Column(Modifier.padding(pad)) {
         // Aviso de versión nueva
         val upd by vm.updateBanner.collectAsState()
-        upd?.let { n -> UpdateBanner(n, onNotes = { vm.openUpdateNotes(n) }, onDownload = { vm.openUpdateDownload(n) }, onDismiss = { vm.dismissUpdate(n) }) }
+        val step by vm.updateStep.collectAsState()
+        upd?.let { n -> UpdateBanner(n, step, vm) }
         NavHost(nav, startDestination = "groups", modifier = Modifier.weight(1f)) {
             composable("groups") {
                 GroupsScreen(vm,
@@ -155,21 +156,46 @@ fun QRoot(vm: MainViewModel) {
     }
 }
 
-/** Cartel arriba de todo: hay una beta nueva de Q'App. */
+/** Cartel arriba de todo: hay una beta nueva de Q'App, y se baja e instala desde acá mismo. */
 @Composable
-private fun UpdateBanner(beta: Int, onNotes: () -> Unit, onDownload: () -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.material3.Surface(
-        color = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("❄️ Hay beta $beta", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer)
-            TextButton(onClick = onNotes) { Text("Novedades") }
-            TextButton(onClick = onDownload) { Text("Descargar") }
-            androidx.compose.material3.IconButton(onClick = onDismiss) {
-                Icon(Icons.Filled.Close, contentDescription = "Cerrar aviso",
-                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer)
+private fun UpdateBanner(beta: Int, step: MainViewModel.UpdateStep, vm: MainViewModel) {
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.material3.Surface(color = cs.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val title = when (step) {
+                    is MainViewModel.UpdateStep.Downloading -> if (step.percent >= 0) "Bajando beta $beta… ${step.percent} %" else "Bajando beta $beta…"
+                    MainViewModel.UpdateStep.Ready -> "Beta $beta lista para instalar"
+                    MainViewModel.UpdateStep.Installing -> "Instalando beta $beta…"
+                    MainViewModel.UpdateStep.Failed -> "No se pudo bajar la beta $beta"
+                    MainViewModel.UpdateStep.Idle -> "❄️ Hay beta $beta"
+                }
+                Text(title, fontWeight = FontWeight.SemiBold, color = cs.onPrimaryContainer, modifier = Modifier.weight(1f))
+                when (step) {
+                    MainViewModel.UpdateStep.Idle -> {
+                        TextButton(onClick = { vm.openUpdateNotes(beta) }) { Text("Novedades") }
+                        TextButton(onClick = { vm.downloadUpdate(beta) }) { Text("Actualizar") }
+                    }
+                    MainViewModel.UpdateStep.Ready -> TextButton(onClick = { vm.installUpdate(beta) }) { Text("Instalar") }
+                    MainViewModel.UpdateStep.Failed -> {
+                        TextButton(onClick = { vm.downloadUpdate(beta) }) { Text("Reintentar") }
+                        TextButton(onClick = { vm.openUpdateInChrome(beta) }) { Text("Chrome") }
+                    }
+                    else -> Spacer(Modifier.width(12.dp))
+                }
+                if (step !is MainViewModel.UpdateStep.Downloading && step != MainViewModel.UpdateStep.Installing) {
+                    androidx.compose.material3.IconButton(onClick = { vm.dismissUpdate(beta) }) {
+                        Icon(Icons.Filled.Close, contentDescription = "Cerrar aviso", tint = cs.onPrimaryContainer)
+                    }
+                }
+            }
+            when (step) {
+                is MainViewModel.UpdateStep.Downloading ->
+                    if (step.percent >= 0) androidx.compose.material3.LinearProgressIndicator(
+                        progress = { step.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                    else androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                MainViewModel.UpdateStep.Installing -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                else -> {}
             }
         }
     }

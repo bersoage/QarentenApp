@@ -71,6 +71,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // Root o Shizuku se verifican en segundo plano, sin bloquear nada.
             Repo.detectMode()
             Repo.refreezeIfPending()
+            prepareUpdateFiles()
             checkForUpdate(force = false)
         }
     }
@@ -117,8 +118,61 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun dismissUpdate(beta: Int) = Repo.update(backup = false) { it.copy(settings = it.settings.copy(dismissedBeta = beta)) }
 
-    fun openUpdateDownload(beta: Int) = Updater.openInChrome(ctx, Updater.apkUrl(beta))
     fun openUpdateNotes(beta: Int) = Updater.openInChrome(ctx, Updater.releaseUrl(beta))
+    /** Plan B si la descarga dentro de la app falla. */
+    fun openUpdateInChrome(beta: Int) = Updater.openInChrome(ctx, Updater.apkUrl(beta))
+
+    /** En qué paso está la actualización dentro de la app. */
+    sealed interface UpdateStep {
+        data object Idle : UpdateStep
+        data class Downloading(val percent: Int) : UpdateStep
+        data object Ready : UpdateStep
+        data object Installing : UpdateStep
+        data object Failed : UpdateStep
+    }
+
+    private val _updateStep = MutableStateFlow<UpdateStep>(UpdateStep.Idle)
+    val updateStep = _updateStep.asStateFlow()
+
+    /** Borra APK viejos y, si la beta nueva ya estaba bajada, la deja lista para instalar. */
+    private fun prepareUpdateFiles() = viewModelScope.launch {
+        val n = Repo.config.value.settings.availableBeta
+        val ready = withContext(Dispatchers.IO) {
+            Updater.cleanup(ctx)
+            n > BuildConfig.BETA && Updater.apkFile(ctx, n).exists()
+        }
+        if (ready && _updateStep.value == UpdateStep.Idle) _updateStep.value = UpdateStep.Ready
+    }
+
+    fun downloadUpdate(beta: Int) {
+        if (_updateStep.value is UpdateStep.Downloading || _updateStep.value == UpdateStep.Installing) return
+        _updateStep.value = UpdateStep.Downloading(0)
+        viewModelScope.launch {
+            val f = Updater.download(ctx, beta) { p -> _updateStep.value = UpdateStep.Downloading(p) }
+            _updateStep.value = if (f != null) UpdateStep.Ready else UpdateStep.Failed
+            // Bajada: se instala directo (con root o Shizuku, sin preguntar; si no, con el instalador)
+            if (f != null) installUpdate(beta)
+        }
+    }
+
+    fun installUpdate(beta: Int) {
+        if (_updateStep.value == UpdateStep.Installing) return
+        val f = Updater.apkFile(ctx, beta)
+        if (!f.exists()) { _updateStep.value = UpdateStep.Idle; downloadUpdate(beta); return }
+        _updateStep.value = UpdateStep.Installing
+        viewModelScope.launch {
+            // Con root o Shizuku: sin el instalador. Si sale bien, Android cierra Q'App y la reemplaza.
+            val m = Repo.ensureMode()
+            if (m != Mode.NONE && Updater.installSilently(m, f)) return@launch
+            _updateStep.value = UpdateStep.Ready
+            if (!Updater.canInstall(ctx)) {
+                Repo.say("Permití que Q'App instale apps y tocá «Instalar» de nuevo")
+                Updater.openInstallPermission(ctx)
+                return@launch
+            }
+            if (!Updater.openInstaller(ctx, f)) Repo.say("No se pudo abrir el instalador")
+        }
+    }
 
     fun onStop() {
         if (Security.appLocked(Repo.config.value.settings)) _locked.value = true

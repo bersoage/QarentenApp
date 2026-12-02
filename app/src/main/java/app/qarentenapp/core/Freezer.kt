@@ -71,6 +71,24 @@ object Freezer {
         }
     }
 
+    /**
+     * Ejecuta [command] pasándole [input] por la entrada estándar (por ejemplo, un APK a `pm install -S`).
+     * Con Shizuku el comando corre como «shell», que no puede leer los archivos privados de Q'App: por eso va por stdin.
+     */
+    suspend fun runWithInput(mode: Mode, command: String, input: java.io.File): ShellResult = withContext(Dispatchers.IO) {
+        runCatching {
+            val p: java.lang.Process = when (mode) {
+                Mode.ROOT -> Runtime.getRuntime().exec(arrayOf("su", "-c", command))
+                Mode.SHIZUKU -> shizukuProcess(arrayOf("sh", "-c", command))
+                Mode.NONE -> return@runCatching ShellResult(false, "Sin root ni Shizuku")
+            }
+            p.outputStream.use { o -> input.inputStream().use { it.copyTo(o) } }
+            val out = p.inputStream.bufferedReader().readText() + p.errorStream.bufferedReader().readText()
+            p.waitFor(120, TimeUnit.SECONDS)
+            ShellResult(p.exitValue() == 0, out)
+        }.getOrElse { ShellResult(false, it.message ?: "error") }
+    }
+
     private fun exec(cmd: Array<String>): ShellResult = runCatching {
         val p = Runtime.getRuntime().exec(cmd)
         val out = p.inputStream.bufferedReader().readText() + p.errorStream.bufferedReader().readText()
@@ -79,12 +97,16 @@ object Freezer {
     }.getOrElse { ShellResult(false, it.message ?: "error") }
 
     /** Shizuku.newProcess es privado desde la API 13: se llama por reflexión. */
-    private fun execShizuku(cmd: Array<String>): ShellResult = runCatching {
+    private fun shizukuProcess(cmd: Array<String>): java.lang.Process {
         val m = Shizuku::class.java.getDeclaredMethod(
             "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java
         )
         m.isAccessible = true
-        val p = m.invoke(null, cmd, null, null) as java.lang.Process
+        return m.invoke(null, cmd, null, null) as java.lang.Process
+    }
+
+    private fun execShizuku(cmd: Array<String>): ShellResult = runCatching {
+        val p = shizukuProcess(cmd)
         val out = p.inputStream.bufferedReader().readText() + p.errorStream.bufferedReader().readText()
         p.waitFor()
         ShellResult(p.exitValue() == 0, out)
