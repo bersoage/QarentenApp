@@ -90,8 +90,8 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
         val groupId = intent.getStringExtra(EXTRA_ID)
         val s = Repo.config.value.settings
         lifecycleScope.launch {
-            if (Repo.apps.value.isEmpty()) {
-                // Ventana de un grupo: primero solo sus apps (al toque), después la lista completa
+            // Se muestra la memoria (o, si no hay, primero solo las apps del grupo) y después la lista real
+            if (!Repo.fresh.value) {
                 if (mode == MODE_GROUP) Repo.config.value.groups.firstOrNull { it.id == groupId }?.let { Repo.preload(it.packages) }
                 Repo.refresh()
             }
@@ -154,14 +154,16 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
         val head = cs.surfaceContainerLowest; val line = cs.outlineVariant; val body = cs.surfaceContainer
         val txt = cs.onSurface; val sub = cs.onSurfaceVariant
         val apps by Repo.apps.collectAsState()
+        val fresh by Repo.fresh.collectAsState()
         val config by Repo.config.collectAsState()
         val busy by Repo.busy.collectAsState()
         val confirm by confirmState
         val map = apps.associateBy { it.pkg }
         val g = config.groups.firstOrNull { it.id == groupId }
         val rows = g?.packages?.mapNotNull { map[it] }?.sortedBy { it.label.lowercase() } ?: emptyList()
-        // Con la lista todavía vacía no se sabe qué falta: no mostrar «pendientes» de mentira
-        val pending = if (apps.isEmpty()) 0 else g?.packages?.count { it !in map } ?: 0
+        // Hasta tener la lista real no se sabe qué falta: no mostrar «pendientes» de mentira
+        val pending = if (!fresh) 0 else g?.packages?.count { it !in map } ?: 0
+        val loading = rows.isEmpty() && !fresh
 
         confirm?.let { SystemConfirmDialog(it, onDismiss = { confirmState.value = null }) }
 
@@ -214,7 +216,11 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                         }
                     }
                     HorizontalDivider(color = line)
-                    if (rows.isEmpty()) Text(
+                    if (loading && g != null) {
+                        // Primera vez de todas, sin memoria: no mostrar el grupo «vacío»
+                        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                        Text("Cargando…", color = sub, modifier = Modifier.padding(20.dp))
+                    } else if (rows.isEmpty()) Text(
                         if (g == null) "Este grupo ya no existe." else "Este grupo no tiene apps instaladas.",
                         color = sub, modifier = Modifier.padding(20.dp),
                     )

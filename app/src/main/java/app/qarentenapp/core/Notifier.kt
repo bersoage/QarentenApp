@@ -190,7 +190,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val result = goAsync()
         Repo.scope.launch(Dispatchers.IO) {
             try {
-                if (Repo.apps.value.isEmpty()) Repo.refresh()
+                Repo.ensureFresh()
                 when (intent.action) {
                     Notifier.ACTION_FREEZE_ALL -> {
                         // Las apps de grupos protegidos bloqueados no se tocan

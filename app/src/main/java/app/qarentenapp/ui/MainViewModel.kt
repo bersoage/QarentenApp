@@ -63,8 +63,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val perms = _perms.asStateFlow()
 
     init {
+        // Con memoria de la última lista no hace falta pantalla de carga: se muestra y se actualiza sola
+        if (Repo.apps.value.isNotEmpty()) _loaded.value = true
         viewModelScope.launch {
-            // La lista no necesita root: se muestra al toque.
+            // La lista no necesita root: se lee al toque.
             Repo.refresh()
             _loaded.value = true
             checkRequarantine()
@@ -77,7 +79,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun onResume() {
-        if (!_loaded.value) return
+        // Recién abierta, la lectura inicial ya está en camino: no leer dos veces
+        if (!_loaded.value || !Repo.fresh.value) return
         viewModelScope.launch {
             Repo.refresh()
             checkRequarantine()

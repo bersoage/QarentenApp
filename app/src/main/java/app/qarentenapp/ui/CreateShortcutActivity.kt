@@ -57,7 +57,7 @@ open class CreateShortcutActivity : ComponentActivity() {
         Repo.init(this)
         setResult(Activity.RESULT_CANCELED)
         if (kind == "drawer") { done(Shortcuts.drawerInfo(this)); return }
-        lifecycleScope.launch { if (Repo.apps.value.isEmpty()) Repo.refresh() }
+        lifecycleScope.launch { Repo.ensureFresh() }
         setContent { QTheme { if (kind == "app") AppPicker() else GroupPicker() } }
     }
 

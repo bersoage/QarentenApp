@@ -120,7 +120,7 @@ class ActionActivity : FragmentActivity() {
     }
 
     private suspend fun toggleGroup(id: String, origin: Origin, confirmed: Boolean = false) {
-        if (Repo.apps.value.isEmpty()) Repo.refresh()
+        Repo.ensureFresh()
         val g = Repo.config.value.groups.firstOrNull { it.id == id } ?: return toast("Ese grupo ya no existe")
         val name = g.name
         if (!confirmed && needsConfirm(g.packages, !Repo.groupFrozen(g)) { toggleGroup(id, origin, true) }) return
@@ -132,7 +132,7 @@ class ActionActivity : FragmentActivity() {
     }
 
     private suspend fun toggleApp(pkg: String, origin: Origin, confirmed: Boolean = false) {
-        if (Repo.apps.value.isEmpty()) Repo.refresh()
+        Repo.ensureFresh()
         val e = Repo.appMap()[pkg]
         if (!confirmed && e != null && needsConfirm(listOf(pkg), !e.frozen) { toggleApp(pkg, origin, true) }) return
         when (Repo.toggle(pkg, origin)) {

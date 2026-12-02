@@ -64,7 +64,7 @@ class WidgetConfigActivity : ComponentActivity() {
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         setResult(Activity.RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
-        lifecycleScope.launch { if (Repo.apps.value.isEmpty()) Repo.refresh() }
+        lifecycleScope.launch { Repo.ensureFresh() }
         val existing = Repo.config.value.widgets[widgetId.toString()]
         setContent { QTheme { Screen(existing) } }
     }

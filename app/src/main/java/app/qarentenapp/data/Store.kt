@@ -4,6 +4,7 @@ import android.app.backup.BackupManager
 import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
@@ -27,6 +28,22 @@ class Store(private val context: Context) {
         tmp.renameTo(file)
         // Avisa al backup automático de Android que hay cambios
         runCatching { BackupManager(context).dataChanged() }
+    }
+
+    // ---------- Memoria de la lista de apps ----------
+
+    private val appsCache = File(context.filesDir, "apps-cache.json")
+    private val compact = Json { ignoreUnknownKeys = true }
+
+    /** Última lista leída (vacía si no hay o está dañada). */
+    fun loadAppsCache(): List<AppEntry> = runCatching {
+        if (appsCache.exists()) compact.decodeFromString(ListSerializer(AppEntry.serializer()), appsCache.readText()) else emptyList()
+    }.getOrDefault(emptyList())
+
+    fun saveAppsCache(list: List<AppEntry>) {
+        val tmp = File(context.filesDir, "apps-cache.json.tmp")
+        tmp.writeText(compact.encodeToString(ListSerializer(AppEntry.serializer()), list))
+        tmp.renameTo(appsCache)
     }
 
     /** Lo que se exporta: sin el estado efímero de "activas". */

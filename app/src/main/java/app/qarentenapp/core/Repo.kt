@@ -45,6 +45,13 @@ object Repo {
     private val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
     val apps = _apps.asStateFlow()
 
+    /**
+     * false mientras [apps] es la memoria guardada (o una carga parcial): sirve para mostrar al toque,
+     * pero no para decidir si congelar o descongelar. Pasa a true con la primera lectura completa.
+     */
+    private val _fresh = MutableStateFlow(false)
+    val fresh = _fresh.asStateFlow()
+
     /** null mientras detecta. */
     private val _mode = MutableStateFlow<Mode?>(null)
     val mode = _mode.asStateFlow()
@@ -65,7 +72,21 @@ object Repo {
         store = Store(ctx)
         source = AppsSource(ctx)
         _config.value = store.load()
+        // Memoria de la última lista: se muestra al instante y después se actualiza sola
+        val t = android.os.SystemClock.uptimeMillis()
+        val cached = store.loadAppsCache()
+        if (cached.isNotEmpty() && _apps.value.isEmpty()) _apps.value = cached
         initialized = true
+        mark("arranque: memoria de ${cached.size} apps en ${android.os.SystemClock.uptimeMillis() - t} ms")
+    }
+
+    /** Anota un tiempo para el reporte de error (milisegundos desde que arrancó el proceso). */
+    fun mark(what: String) {
+        val since = android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()
+        synchronized(log) {
+            log.addLast("⏱ +${since} ms · $what")
+            while (log.size > 50) log.removeFirst()
+        }
     }
 
     fun say(msg: String) { _messages.tryEmit(msg) }
@@ -89,8 +110,10 @@ object Repo {
     suspend fun detectMode(): Mode = detectLock.withLock {
         _detecting.value = true
         try {
+            val t = android.os.SystemClock.uptimeMillis()
             val m = Freezer.detect(enumValueOf(_config.value.settings.modePref))
             _mode.value = m
+            mark("root/Shizuku: $m en ${android.os.SystemClock.uptimeMillis() - t} ms")
             m
         } finally {
             _detecting.value = false
@@ -115,12 +138,27 @@ object Repo {
      */
     suspend fun preload(pkgs: Collection<String>) {
         if (_apps.value.isNotEmpty() || pkgs.isEmpty()) return
+        val t = android.os.SystemClock.uptimeMillis()
         val some = withContext(Dispatchers.IO) { source.entries(pkgs) }
         _apps.compareAndSet(emptyList(), some)
+        mark("grupo: ${some.size} apps en ${android.os.SystemClock.uptimeMillis() - t} ms")
+    }
+
+    /** Lee la lista completa si todavía no se leyó (la memoria no cuenta). */
+    suspend fun ensureFresh() { if (!_fresh.value) refresh() }
+
+    /** Lista completa recién leída: se publica y se guarda como memoria para el próximo arranque. */
+    private fun setApps(list: List<AppEntry>) {
+        _apps.value = list
+        _fresh.value = true
+        scope.launch(Dispatchers.IO) { runCatching { store.saveAppsCache(list) } }
     }
 
     suspend fun refresh() {
-        _apps.value = withContext(Dispatchers.IO) { source.list() }
+        val t = android.os.SystemClock.uptimeMillis()
+        val first = !_fresh.value
+        setApps(withContext(Dispatchers.IO) { source.list() })
+        if (first) mark("lista completa: ${_apps.value.size} apps en ${android.os.SystemClock.uptimeMillis() - t} ms")
         val frozenNow = _apps.value.filter { it.frozen }.map { it.pkg }.toSet()
         val c = _config.value
         val active = c.active - frozenNow
@@ -137,7 +175,7 @@ object Repo {
                 if (!silent) say("No hay root ni Shizuku activos")
                 return@withLock 0
             }
-            if (_apps.value.isEmpty()) _apps.value = withContext(Dispatchers.IO) { source.list() }
+            if (!_fresh.value) setApps(withContext(Dispatchers.IO) { source.list() })
             val map = appMap()
             val targets = pkgs.distinct().filter { p ->
                 val e = map[p] ?: return@filter false
@@ -152,7 +190,7 @@ object Repo {
             if (_config.value.settings.forceRestartLauncher) source.currentLauncher()?.let { cmds += "am force-stop $it" }
             val res = Freezer.run(mode, cmds)
             addLog((if (frozen) "congelar " else "activar ") + targets.joinToString(","), res)
-            _apps.value = withContext(Dispatchers.IO) { source.list() }
+            setApps(withContext(Dispatchers.IO) { source.list() })
             val nowMap = appMap()
             val done = targets.filter { nowMap[it]?.frozen == frozen }
             val c = _config.value
@@ -171,7 +209,7 @@ object Repo {
         }
 
     suspend fun toggle(pkg: String, origin: Origin = Origin.APP): Boolean? {
-        if (_apps.value.isEmpty()) refresh()
+        ensureFresh()
         val e = appMap()[pkg] ?: return null
         setFrozen(listOf(pkg), !e.frozen, origin)
         return appMap()[pkg]?.frozen
@@ -210,7 +248,7 @@ object Repo {
 
     /** Congela el grupo si no está todo congelado; si lo está, lo activa. Devuelve el estado nuevo. */
     suspend fun toggleGroup(groupId: String, origin: Origin = Origin.APP): Boolean? {
-        if (_apps.value.isEmpty()) refresh()
+        ensureFresh()
         val g = _config.value.groups.firstOrNull { it.id == groupId } ?: return null
         val target = !groupFrozen(g)
         setFrozen(g.packages, target, origin)
@@ -219,7 +257,7 @@ object Repo {
 
     /** Descongela (si hace falta) y abre la app. */
     suspend fun launch(pkg: String, origin: Origin = Origin.APP): Boolean {
-        if (_apps.value.isEmpty()) refresh()
+        ensureFresh()
         val e = appMap()[pkg] ?: return false
         if (e.frozen) setFrozen(listOf(pkg), false, origin)
         val intent = source.launchIntent(pkg) ?: run { say("Esa app no se puede abrir directamente"); return false }

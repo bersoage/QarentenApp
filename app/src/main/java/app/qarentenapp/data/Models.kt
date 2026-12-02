@@ -113,7 +113,8 @@ data class Config(
     val settings: AppSettings = AppSettings(),
 )
 
-/** Una app instalada, tal como la ve la interfaz. */
+/** Una app instalada, tal como la ve la interfaz. (Se guarda como memoria para el arranque.) */
+@Serializable
 data class AppEntry(
     val pkg: String,
     val label: String,
