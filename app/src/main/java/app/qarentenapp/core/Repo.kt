@@ -8,6 +8,7 @@ import app.qarentenapp.data.AppsSource
 import app.qarentenapp.data.Config
 import app.qarentenapp.data.Group
 import app.qarentenapp.data.Store
+import app.qarentenapp.data.alphabetical
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -71,7 +72,7 @@ object Repo {
         ctx = context.applicationContext
         store = Store(ctx)
         source = AppsSource(ctx)
-        _config.value = store.load()
+        _config.value = store.load().let { c -> c.copy(groups = c.groups.alphabetical()) }
         // Memoria de la última lista: se muestra al instante y después se actualiza sola
         val t = android.os.SystemClock.uptimeMillis()
         val cached = store.loadAppsCache()
@@ -291,7 +292,10 @@ object Repo {
 
     fun update(backup: Boolean = true, f: (Config) -> Config) = commit(f(_config.value), backup)
 
-    fun commit(next: Config, backup: Boolean = true) {
+    fun commit(next0: Config, backup: Boolean = true) {
+        // Los grupos se guardan ya ordenados: así salen alfabéticos en todas las pantallas, widgets y accesos
+        val sorted = next0.groups.alphabetical()
+        val next = if (sorted == next0.groups) next0 else next0.copy(groups = sorted)
         _config.value = next
         store.save(next)
         sideEffects(next)

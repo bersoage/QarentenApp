@@ -289,13 +289,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteGroup(id: String) = Repo.update { c -> c.copy(groups = c.groups.filterNot { it.id == id }) }
 
-    fun moveGroup(id: String, delta: Int) = Repo.update { c ->
-        val list = c.groups.toMutableList()
-        val i = list.indexOfFirst { it.id == id }
-        val j = i + delta
-        if (i < 0 || j !in list.indices) c else { val g = list.removeAt(i); list.add(j, g); c.copy(groups = list) }
-    }
-
     private fun editGroup(id: String, f: (Group) -> Group) =
         Repo.update { c -> c.copy(groups = c.groups.map { if (it.id == id) f(it) else it }) }
 

@@ -130,3 +130,12 @@ class IconCache {
     @Synchronized fun has(pkg: String) = map.containsKey(pkg)
     @Synchronized fun put(pkg: String, b: ImageBitmap?) { map[pkg] = b }
 }
+
+/**
+ * Los grupos van siempre en orden alfabético, en todos lados: sin distinguir mayúsculas ni acentos
+ * («árbol», «Bancos», «redes»). Si dos se llaman igual, quedan en el orden en que estaban.
+ */
+fun List<Group>.alphabetical(): List<Group> {
+    val col = java.text.Collator.getInstance(java.util.Locale("es")).apply { strength = java.text.Collator.PRIMARY }
+    return sortedWith { a, b -> col.compare(a.name.trim(), b.name.trim()) }
+}

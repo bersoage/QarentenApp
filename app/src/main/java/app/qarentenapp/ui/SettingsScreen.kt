@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -277,13 +279,18 @@ fun SettingsScreen(vm: MainViewModel) {
 
         // ---------- Acerca de ----------
         Section("Acerca de")
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) {
-            Text("QarentenApp", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("Versión ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Creada por Bernardo Soage", modifier = Modifier.padding(top = 6.dp))
-            Text("Corrientes, Argentina · 2026", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Column(Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) {
+                    Text("QarentenApp", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("Versión ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Creada por Bernardo Soage", modifier = Modifier.padding(top = 6.dp))
+                    Text("Corrientes, Argentina · 2026", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
+            }
+            AppIconLarge()
         }
-        TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
     }
 
     if (warnSystem) AlertDialog(
@@ -361,5 +368,23 @@ private fun ToggleRow(title: String, sub: String, checked: Boolean, onChange: (B
         }
         Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/**
+ * El ícono de Q'App en grande, igual al del launcher: fondo + frente del ícono adaptativo.
+ * Las capas miden 108 y el launcher muestra el centro (72): por eso se amplían ×1,5 y se recortan.
+ */
+@Composable
+private fun AppIconLarge(size: androidx.compose.ui.unit.Dp = 120.dp) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.24f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        val layer = Modifier.requiredSize(size * 1.5f)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_bg), null, layer,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_foreground), "Ícono de Q'App", layer,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit)
     }
 }

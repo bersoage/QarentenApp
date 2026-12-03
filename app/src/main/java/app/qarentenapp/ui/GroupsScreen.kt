@@ -257,8 +257,6 @@ private fun GroupCard(vm: MainViewModel, g: Group, map: Map<String, AppEntry>, o
                 onClick = { menu = false; vm.setGroupFrozen(g, !allFrozen) })
             if (Shortcuts.canPin(ctx)) DropdownMenuItem(text = { Text("Agregar a pantalla de inicio") },
                 onClick = { menu = false; Shortcuts.pinGroup(ctx, g) })
-            DropdownMenuItem(text = { Text("Subir") }, onClick = { menu = false; vm.moveGroup(g.id, -1) })
-            DropdownMenuItem(text = { Text("Bajar") }, onClick = { menu = false; vm.moveGroup(g.id, 1) })
         }
     }
 }
