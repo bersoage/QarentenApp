@@ -150,6 +150,10 @@ fun GroupsScreen(vm: MainViewModel, open: (String) -> Unit, created: (String) ->
             items(groups, key = { it.id }) { g ->
                 GroupCard(vm, g, map, onOpen = { open(g.id) })
             }
+            // Al final, para no molestar: la app hermana
+            if (!config.settings.hideG2bCard && filter.isBlank()) item(key = "g2b") {
+                G2bCard(onHide = { vm.updateSettings { it.copy(hideG2bCard = true) } })
+            }
         }
         ExtendedFloatingActionButton(
             onClick = { creating = true },

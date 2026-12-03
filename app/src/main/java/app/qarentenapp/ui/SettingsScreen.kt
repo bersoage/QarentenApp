@@ -277,6 +277,13 @@ fun SettingsScreen(vm: MainViewModel) {
             vm.updateSettings { it.copy(forceRestartLauncher = on) }
         }
 
+        // ---------- GestuBernS (si se ocultó de Grupos, queda acá) ----------
+        if (s.hideG2bCard) {
+            Section("Mejor con GestuBernS")
+            G2bCard(onShow = { vm.updateSettings { it.copy(hideG2bCard = false) } },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+
         // ---------- Acerca de ----------
         Section("Acerca de")
         Row(Modifier.fillMaxWidth().padding(end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -286,6 +293,9 @@ fun SettingsScreen(vm: MainViewModel) {
                     Text("Versión ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Creada por Bernardo Soage", modifier = Modifier.padding(top = 6.dp))
                     Text("Corrientes, Argentina · 2026", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("🖐️ Combinala con GestuBernS: abrí tus grupos con un gesto.", fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 8.dp).clickable { G2b.openOrGet(ctx) })
                 }
                 TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
             }

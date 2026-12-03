@@ -60,6 +60,19 @@ Usuario, Desagrupadas, Congeladas, Activas y Sistema (en rojo, con advertencia).
 - Volver a congelar al reiniciar las apps que descongelaste en la sesión.
 - Backup y restauración de tu configuración, para después de un formateo.
 
+## 🖐️ Mejor con GestuBernS
+
+**Q'App congela** las apps que casi no usás: no gastan batería ni memoria, no escuchan el micrófono, no leen la pantalla. Nada de publicidad, ofertas ni mensajitos.
+**[GestuBernS](https://github.com/bersoage/GestuBernS) te las abre** en el momento justo: con un gesto, o desde su launchpad flotante, que funciona como un launcher a mano en cualquier pantalla.
+
+- 3 dedos ↑ → grupo **Bancos**
+- 3 dedos ← → grupo **Sociales**
+- 2 dedos ↘ → launchpad con todo, incluidos tus grupos de Q'App
+
+**Tené 100 apps instaladas, pero ninguna molestando de fondo.** Todo limpio, fluido y ágil hasta que lo necesitás.
+
+⬇️ **[Descargar GestuBernS](https://github.com/bersoage/GestuBernS/releases/latest)**
+
 ## Lo que conserva de App Quarantine Pro
 
 **Congelar**
