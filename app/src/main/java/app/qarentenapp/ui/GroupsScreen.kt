@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -91,7 +93,7 @@ fun buildShortBrand() = buildAnnotatedString {
 
 @Composable
 fun buildBrand() = buildAnnotatedString {
-    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)) { append("Qarenten") }
+    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)) { append("Quarenten") }
     withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)) { append("App") }
 }
 
@@ -200,11 +202,10 @@ fun GroupsScreen(
     )
 }
 
-/** Barra de marca: la Q, «Q’app», el estado real del motor y el menú. */
+/** Barra de marca: la Q, «QuarentenApp», el estado real del motor y, abajo, las secciones en fila. */
 @Composable
 private fun BrandBar(vm: MainViewModel, onMenu: (String) -> Unit) {
     val mode by vm.mode.collectAsState()
-    var open by remember { mutableStateOf(false) }
     val c = q
     val (txt, dot) = when (mode) {
         Mode.ROOT -> "Motor activo · Root" to c.motorOn
@@ -212,25 +213,52 @@ private fun BrandBar(vm: MainViewModel, onMenu: (String) -> Unit) {
         Mode.NONE -> "Motor inactivo" to c.motorOff
         null -> "Comprobando acceso" to MaterialTheme.colorScheme.outline
     }
-    Row(
-        Modifier.fillMaxWidth().background(c.bar).heightIn(min = 72.dp).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        QSymbol(46.dp)
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f).clickable(onClickLabel = "Revisar el acceso") { vm.redetect() }) {
-            Text(buildShortBrand(), fontSize = 24.sp)
-            MotorStatus(txt, dot)
-        }
-        Box {
-            IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Más opciones") }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                DropdownMenuItem(text = { Text("Todas las apps") }, onClick = { open = false; onMenu("apps") })
-                DropdownMenuItem(text = { Text("✨ Auto agrupar") }, onClick = { open = false; onMenu("auto") })
-                DropdownMenuItem(text = { Text("Ajustes") }, onClick = { open = false; onMenu("settings") })
-                DropdownMenuItem(text = { Text("Acerca de") }, onClick = { open = false; onMenu("about") })
+    Column(Modifier.fillMaxWidth().background(c.bar).padding(top = 8.dp, bottom = 10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            QSymbol(46.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f).clickable(onClickLabel = "Revisar el acceso") { vm.redetect() }) {
+                Text(buildBrand(), fontSize = 24.sp, maxLines = 1)
+                MotorStatus(txt, dot)
             }
         }
+        Spacer(Modifier.height(6.dp))
+        // Secciones en fila (en vez del menú ⋮): Grupos es la pantalla actual.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SectionChip("Grupos", selected = true) {}
+            SectionChip("Todas las apps") { onMenu("apps") }
+            SectionChip("Auto agrupar") { onMenu("auto") }
+            SectionChip("Ajustes") { onMenu("settings") }
+            SectionChip("Acerca de") { onMenu("about") }
+        }
+    }
+}
+
+/** Pestaña de sección: pastilla con borde; la actual va rellena de lavanda. */
+@Composable
+private fun SectionChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val c = q
+    Box(
+        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (selected) cs.primaryContainer else Color.Transparent)
+            .border(1.dp, if (selected) cs.primaryContainer else c.border, RoundedCornerShape(12.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text.uppercase(), fontSize = 13.sp, maxLines = 1, letterSpacing = 0.4.sp,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
+            color = if (selected) cs.onPrimaryContainer else cs.onSurface,
+        )
     }
 }
 
