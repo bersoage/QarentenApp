@@ -53,6 +53,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -151,7 +153,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
     private fun GroupWindow(vm: MainViewModel, groupId: String?, close: () -> Unit) {
         // Colores del tema elegido (con «Gris carbón» queda igual que el diseño original)
         val cs = MaterialTheme.colorScheme
-        val head = cs.surfaceContainerLowest; val line = cs.outlineVariant; val body = cs.surfaceContainer
+        val line = cs.onSurface.copy(alpha = 0.08f)
         val txt = cs.onSurface; val sub = cs.onSurfaceVariant
         val apps by Repo.apps.collectAsState()
         val fresh by Repo.fresh.collectAsState()
@@ -171,20 +173,27 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
             Modifier.fillMaxSize().clickable(onClick = close).systemBarsPadding().padding(20.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = body,
-                modifier = Modifier.fillMaxWidth().heightIn(max = 660.dp).clickable(enabled = false) {},
+            Box(
+                Modifier.fillMaxWidth().heightIn(max = 660.dp).popupGlass(RoundedCornerShape(28.dp)).clickable(enabled = false) {},
             ) {
                 Column {
                     Row(
-                        Modifier.fillMaxWidth().background(head).padding(start = 20.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (g != null) GroupGlyph(g.icon, 28.dp, MaterialTheme.colorScheme.primary)
+                        if (g != null) GroupTile(g, rows.isNotEmpty() && rows.filterNot { it.protected }.all { it.frozen }, 32.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(g?.name ?: "Grupo borrado", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = txt,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f)) {
+                            Text(g?.name ?: "Grupo borrado", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = txt,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (rows.isNotEmpty()) {
+                                val nf = rows.count { it.frozen }; val na = rows.size - nf
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    if (nf > 0) StatusLine(FreezeCyan, "$nf ${if (nf == 1) "congelada" else "congeladas"}")
+                                    if (na > 0) StatusLine(ActiveAmber, "$na ${if (na == 1) "activa" else "activas"}")
+                                }
+                            }
+                        }
                         IconButton(onClick = close) { Icon(Icons.Filled.Close, "Cerrar", tint = sub) }
                     }
                     HorizontalDivider(color = line)
@@ -195,22 +204,22 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                         Button(
                             onClick = { guarded(g.packages, true, Origin.SHORTCUT, group = g) },
                             enabled = !busy && rows.any { !it.frozen && !it.protected },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2F5E8E), contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = FreezeCyan, contentColor = QInk),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         ) {
-                            Glyph("\ueb3b", 18.dp, Color.White, outlined = true)
+                            Glyph("\ueb3b", 18.dp, QInk, outlined = true)
                             Spacer(Modifier.width(6.dp))
                             Text("Congelar todas", fontSize = 14.sp, maxLines = 1)
                         }
                         Button(
                             onClick = { guarded(g.packages, false, Origin.SHORTCUT, group = g) },
                             enabled = !busy && rows.any { it.frozen },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3261E), contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = ActiveAmber, contentColor = QInk),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         ) {
-                            Glyph("\uef55", 18.dp, Color.White, outlined = true)
+                            Glyph("\uef55", 18.dp, QInk, outlined = true)
                             Spacer(Modifier.width(6.dp))
                             Text("Descongelar todas", fontSize = 14.sp, maxLines = 1)
                         }
@@ -237,12 +246,13 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                                         }
                                         .padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
                                 ) {
-                                    AppIcon(vm, e.pkg, 46.dp, frozen = e.frozen, badge = false)
-                                    Spacer(Modifier.width(14.dp))
+                                    AppIcon(vm, e.pkg, 40.dp, frozen = e.frozen, badge = false)
+                                    Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text((if (system) "⚠️ " else "") + e.label, fontSize = 17.sp, color = txt,
+                                        Text((if (system) "⚠️ " else "") + e.label, fontSize = 16.sp, color = txt,
                                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(
+                                        StatusLine(
+                                            if (e.protected) sub else if (e.frozen) FreezeCyan else ActiveAmber,
                                             when {
                                                 e.protected -> "Protegida"
                                                 system && e.frozen -> "Congelada · app del sistema"
@@ -250,7 +260,6 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                                                 e.frozen -> "Congelada"
                                                 else -> "Activa"
                                             },
-                                            fontSize = 12.sp, color = sub,
                                         )
                                     }
                                 }
@@ -263,7 +272,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                                     else Text(if (e.frozen) "❄️" else "🔥", fontSize = 28.sp)
                                 }
                             }
-                            HorizontalDivider(Modifier.padding(start = 76.dp), color = line)
+                            HorizontalDivider(Modifier.padding(start = 68.dp), color = line)
                         }
                     }
                     if (pending > 0) Text(
@@ -312,12 +321,10 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
             Modifier.fillMaxSize().clickable(onClick = close).systemBarsPadding().padding(if (fullscreen) 0.dp else 20.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                shape = RoundedCornerShape(if (fullscreen) 0.dp else 28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
+            Box(
+                Modifier
                     .fillMaxWidth()
-                    .then(if (fullscreen) Modifier.fillMaxSize() else Modifier.heightIn(max = 560.dp))
+                    .then(if (fullscreen) Modifier.fillMaxSize().glassBackground() else Modifier.heightIn(max = 560.dp).popupGlass(RoundedCornerShape(28.dp)))
                     .clickable(enabled = false) {},
             ) {
                 LazyVerticalGrid(
@@ -394,4 +401,13 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
             }
         }
     }
+}
+
+/**
+ * Panel flotante de vidrio: casi opaco para leerse sobre cualquier app, con borde fino.
+ * Todo el efecto queda adentro del contorno; afuera no se oscurece ni se desenfoca nada.
+ */
+private fun Modifier.popupGlass(shape: androidx.compose.ui.graphics.Shape): Modifier = composed {
+    val cs = MaterialTheme.colorScheme
+    this.clip(shape).background(cs.surfaceContainerLow.copy(alpha = 0.96f), shape).glass(shape, raised = false)
 }

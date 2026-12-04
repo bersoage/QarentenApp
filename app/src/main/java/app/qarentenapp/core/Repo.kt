@@ -72,7 +72,7 @@ object Repo {
         ctx = context.applicationContext
         store = Store(ctx)
         source = AppsSource(ctx)
-        _config.value = store.load().let { c -> c.copy(groups = c.groups.alphabetical()) }
+        _config.value = store.load().migrated().let { c -> c.copy(groups = c.groups.alphabetical()) }
         // Memoria de la última lista: se muestra al instante y después se actualiza sola
         val t = android.os.SystemClock.uptimeMillis()
         val cached = store.loadAppsCache()
@@ -327,4 +327,14 @@ object Repo {
             while (log.size > 50) log.removeFirst()
         }
     }
+}
+
+/** Pone al día una configuración vieja. Solo cambia lo que venía de fábrica. */
+internal fun app.qarentenapp.data.Config.migrated(): app.qarentenapp.data.Config {
+    if (version >= 3) return this
+    val s = settings
+    return copy(
+        version = 3,
+        settings = if (s.darkStyle == "NAVY") s.copy(darkStyle = "GLASS") else s,
+    )
 }

@@ -57,6 +57,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -73,6 +78,13 @@ import app.qarentenapp.data.Group
 import java.text.DateFormat
 import java.util.Date
 
+/** Nombre corto: Q'App, con «App» en el color de resaltado. */
+@Composable
+fun buildShortBrand() = buildAnnotatedString {
+    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)) { append("Q’") }
+    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = if (isLightUi()) androidx.compose.ui.graphics.Color(0xFF0B7FA8) else FreezeCyan)) { append("App") }
+}
+
 @Composable
 fun buildBrand() = buildAnnotatedString {
     withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)) { append("Qarenten") }
@@ -88,33 +100,56 @@ fun GroupsScreen(vm: MainViewModel, open: (String) -> Unit, created: (String) ->
     val mode by vm.mode.collectAsState()
     val map = remember(apps) { apps.associateBy { it.pkg } }
     var creating by rememberSaveable { mutableStateOf(false) }
-    var searching by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf("") }
-    val groups = config.groups.filter { filter.isBlank() || it.name.contains(filter.trim(), ignoreCase = true) }
+    var onlyActive by rememberSaveable { mutableStateOf(false) }
+    fun hasActive(g: Group) = g.packages.any { p -> map[p]?.let { !it.frozen } == true }
+    // Siguen en orden alfabético (vienen así de Repo)
+    val groups = config.groups.filter {
+        (filter.isBlank() || it.name.contains(filter.trim(), ignoreCase = true)) && (!onlyActive || hasActive(it))
+    }
     val favorites = config.favorites.filter { it in map }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Column(Modifier.padding(horizontal = 8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Encabezado compacto: la Q y el nombre corto
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { BrandMark() }
-                        IconButton(onClick = { searching = !searching; if (!searching) filter = "" }) {
-                            Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, "Filtrar grupos")
-                        }
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.logo_candado), contentDescription = null,
+                            modifier = Modifier.height(32.dp),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(buildShortBrand(), fontSize = 22.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { askAuto = true }) { Text("✨ Auto agrupar") }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text("Grupos", fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(8.dp))
                     StatusChips(vm, mode, config.settings.lastBackupAt, config.settings.autoBackupTree != null)
-                    TextButton(onClick = { askAuto = true }, contentPadding = PaddingValues(horizontal = 0.dp)) { Text("✨ Auto agrupar") }
-                    if (searching) OutlinedTextField(
-                        filter, { filter = it }, singleLine = true, placeholder = { Text("Filtrar grupos") },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    // Buscador y filtro, pegados a la lista
+                    OutlinedTextField(
+                        filter, { filter = it }, singleLine = true,
+                        placeholder = { Text("Buscar grupo") },
+                        leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                        trailingIcon = if (filter.isNotEmpty()) { { IconButton(onClick = { filter = "" }) { Icon(Icons.Outlined.Close, "Borrar búsqueda") } } } else null,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f),
+                            unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
                     )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Grupos", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.FilterChip(
+                            selected = onlyActive, onClick = { onlyActive = !onlyActive },
+                            label = { Text("Con apps activas") },
+                            leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(ActiveAmber)) },
+                            shape = RoundedCornerShape(12.dp),
+                        )
+                    }
                 }
             }
             if (favorites.isNotEmpty() && filter.isBlank()) {
@@ -138,6 +173,14 @@ fun GroupsScreen(vm: MainViewModel, open: (String) -> Unit, created: (String) ->
                     }
                 }
             }
+            if (config.groups.isNotEmpty() && groups.isEmpty()) {
+                item {
+                    Text(
+                        if (onlyActive && filter.isBlank()) "Todo congelado. Ningún grupo tiene apps activas. ❄️" else "Ningún grupo coincide con la búsqueda.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp),
+                    )
+                }
+            }
             if (config.groups.isEmpty()) {
                 item {
                     Text(
@@ -148,17 +191,15 @@ fun GroupsScreen(vm: MainViewModel, open: (String) -> Unit, created: (String) ->
                 }
             }
             items(groups, key = { it.id }) { g ->
-                GroupCard(vm, g, map, onOpen = { open(g.id) })
+                GroupRow(vm, g, map, onOpen = { open(g.id) })
             }
             // Al final, para no molestar: la app hermana
-            if (!config.settings.hideG2bCard && filter.isBlank()) item(key = "g2b") {
+            if (!config.settings.hideG2bCard && filter.isBlank() && !onlyActive) item(key = "g2b") {
                 G2bCard(onHide = { vm.updateSettings { it.copy(hideG2bCard = true) } })
             }
         }
-        ExtendedFloatingActionButton(
-            onClick = { creating = true },
-            icon = { Icon(Icons.Filled.Add, null) },
-            text = { Text("Nuevo grupo") },
+        GradientButton(
+            "Nuevo grupo", onClick = { creating = true }, icon = Icons.Filled.Add,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
@@ -208,52 +249,51 @@ private fun StatusChips(vm: MainViewModel, mode: Mode?, lastBackup: Long, auto: 
     }
 }
 
+/** Fila compacta de un grupo: ícono de cristal, nombre, estado real (con color y texto) e interruptor de congelar. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GroupCard(vm: MainViewModel, g: Group, map: Map<String, AppEntry>, onOpen: () -> Unit) {
+private fun GroupRow(vm: MainViewModel, g: Group, map: Map<String, AppEntry>, onOpen: () -> Unit) {
     val ctx = LocalContext.current
     val installed = g.packages.mapNotNull { map[it] }
     val frozen = installed.count { it.frozen }
+    val active = installed.size - frozen
     val pending = g.packages.size - installed.size
     val allFrozen = installed.isNotEmpty() && installed.filterNot { it.protected }.all { it.frozen }
-    val (bg, fg) = groupColors(g.color)
     var menu by remember { mutableStateOf(false) }
 
     Box {
-        Card(
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onOpen, onLongClick = { menu = true }),
+        GlassPanel(
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .combinedClickable(onClick = onOpen, onLongClick = { menu = true }, onLongClickLabel = "Más opciones"),
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    GroupTile(g, allFrozen, 56.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(g.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                        val sub = when {
-                            installed.isEmpty() && pending == 0 -> "Sin apps"
-                            frozen == 0 -> "Todas activas"
-                            else -> "$frozen de ${installed.size} congeladas"
-                        } + if (pending > 0) " · $pending pendientes" else ""
-                        Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(start = 12.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GroupTile(g, allFrozen, 32.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(g.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val (c, t) = when {
+                        installed.isEmpty() && pending == 0 -> MaterialTheme.colorScheme.outline to "Sin apps"
+                        installed.isEmpty() -> MaterialTheme.colorScheme.outline to pendingText(pending)
+                        active == 0 -> FreezeCyan to (if (frozen == 1) "Congelada" else "Todas congeladas · $frozen")
+                        frozen == 0 -> ActiveAmber to (if (active == 1) "1 activa" else "Todas activas · $active")
+                        else -> ActiveAmber to "$active ${if (active == 1) "activa" else "activas"} · $frozen ${if (frozen == 1) "congelada" else "congeladas"}"
                     }
-                    Switch(
-                        checked = allFrozen,
-                        onCheckedChange = { vm.setGroupFrozen(g, it) },
-                        enabled = installed.isNotEmpty(),
-                        thumbContent = if (allFrozen) { { Icon(Icons.Filled.AcUnit, null, Modifier.size(16.dp)) } } else null,
-                    )
+                    StatusLine(c, t + if (pending > 0 && installed.isNotEmpty()) " · " + pendingText(pending) else "")
                 }
-                if (g.packages.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        g.packages.take(8).forEach { p ->
-                            val e = map[p]
-                            AppIcon(vm, p, 30.dp, frozen = e?.frozen == true, badge = false, pending = e == null)
-                        }
-                        if (g.packages.size > 8) Text("+${g.packages.size - 8}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                Switch(
+                    checked = allFrozen,
+                    onCheckedChange = { vm.setGroupFrozen(g, it) },
+                    enabled = installed.isNotEmpty(),
+                    thumbContent = if (allFrozen) { { Icon(Icons.Filled.AcUnit, null, Modifier.size(16.dp)) } } else null,
+                    colors = androidx.compose.material3.SwitchDefaults.colors(
+                        checkedTrackColor = FreezeCyan, checkedThumbColor = QInk, checkedIconColor = FreezeCyan,
+                    ),
+                    modifier = Modifier.semantics { contentDescription = if (allFrozen) "Congelado. Tocá para activar ${g.name}" else "Congelar ${g.name}" },
+                )
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -264,6 +304,8 @@ private fun GroupCard(vm: MainViewModel, g: Group, map: Map<String, AppEntry>, o
         }
     }
 }
+
+private fun pendingText(n: Int) = if (n == 1) "1 pendiente" else "$n pendientes"
 
 /** Diálogo para crear o editar un grupo: nombre, ícono y color, con vista previa. */
 @OptIn(ExperimentalLayoutApi::class)

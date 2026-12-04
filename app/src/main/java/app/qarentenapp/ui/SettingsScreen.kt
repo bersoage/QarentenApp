@@ -143,7 +143,7 @@ fun SettingsScreen(vm: MainViewModel) {
         Text("Fondo", modifier = Modifier.padding(horizontal = 24.dp))
         val bg = effectiveBackground(s)
         FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("AUTO" to "Según el celular", "LIGHT" to "Claro hielo", "NAVY" to "Azul noche", "CHARCOAL" to "Gris carbón", "OLED" to "Negro OLED")
+            BackgroundNames
                 .forEach { (key, label) ->
                     FilterChip(selected = bg == key, onClick = { vm.updateSettings { it.copy(background = key) } }, label = { Text(label) })
                 }
@@ -151,7 +151,7 @@ fun SettingsScreen(vm: MainViewModel) {
         if (bg == "AUTO") {
             Text("De noche, usar:", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
             FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("NAVY" to "Azul noche", "CHARCOAL" to "Gris carbón", "OLED" to "Negro OLED").forEach { (key, label) ->
+                DarkStyleNames.forEach { (key, label) ->
                     FilterChip(selected = s.darkStyle == key, onClick = { vm.updateSettings { it.copy(darkStyle = key) } }, label = { Text(label) })
                 }
             }

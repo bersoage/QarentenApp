@@ -23,6 +23,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -114,12 +117,27 @@ fun QRoot(vm: MainViewModel) {
     val tabs = listOf("groups", "apps", "settings")
 
     Scaffold(
+        modifier = Modifier.glassBackground(),
+        containerColor = Color.Transparent,
+        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
-            if (route in tabs) NavigationBar {
-                NavigationBarItem(route == "groups", { nav.tab("groups") }, { Icon(Icons.Outlined.GridView, null) }, label = { Text("Grupos") })
-                NavigationBarItem(route == "apps", { nav.tab("apps") }, { Icon(Icons.AutoMirrored.Outlined.List, null) }, label = { Text("Todas las apps") })
-                NavigationBarItem(route == "settings", { nav.tab("settings") }, { Icon(Icons.Outlined.Settings, null) }, label = { Text("Ajustes") })
+            val cs = androidx.compose.material3.MaterialTheme.colorScheme
+            if (route in tabs) NavigationBar(
+                containerColor = cs.surfaceContainerLow.copy(alpha = 0.96f),
+                modifier = Modifier.drawBehind {
+                    drawLine(cs.onSurface.copy(alpha = 0.08f), Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+                },
+            ) {
+                val colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = cs.primary, selectedTextColor = cs.onSurface,
+                    indicatorColor = cs.primary.copy(alpha = 0.16f),
+                    unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
+                )
+                @Composable fun lbl(t: String, sel: Boolean) = Text(t, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                NavigationBarItem(route == "groups", { nav.tab("groups") }, { Icon(Icons.Outlined.GridView, null) }, label = { lbl("Grupos", route == "groups") }, colors = colors)
+                NavigationBarItem(route == "apps", { nav.tab("apps") }, { Icon(Icons.AutoMirrored.Outlined.List, null) }, label = { lbl("Todas las apps", route == "apps") }, colors = colors)
+                NavigationBarItem(route == "settings", { nav.tab("settings") }, { Icon(Icons.Outlined.Settings, null) }, label = { lbl("Ajustes", route == "settings") }, colors = colors)
             }
         },
     ) { pad ->

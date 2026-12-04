@@ -36,6 +36,9 @@ private data class Bg(
 private val Backgrounds = mapOf(
     "LIGHT" to Bg(Color(0xFFF0F6FC), Color.White, Color.White, Color(0xFFE6EEF7), Color(0xFFE1EBF6), Color(0xFFD8E3F0),
         Color(0xFF14202C), Color(0xFF56626F), Color(0xFF8A97A6), Color(0xFFC5CED8)),
+    // Vidrio ciruela: grafito con un matiz ciruela tenue (rediseño 2026-12)
+    "GLASS" to Bg(Color(0xFF15121A), Color(0xFF100E14), Color(0xFF1C1822), Color(0xFF201B27), Color(0xFF29232F), Color(0xFF332C3A),
+        Color(0xFFF3EEF6), Color(0xFFADA4B5), Color(0xFF6B6275), Color(0xFF3A3342)),
     "NAVY" to Bg(Color(0xFF0C1830), Color(0xFF0A1428), Color(0xFF162646), Color(0xFF10203E), Color(0xFF1C2E52), Color(0xFF26395F),
         Color(0xFFE8F0FA), Color(0xFF96AAC8), Color(0xFF5E739A), Color(0xFF32466A)),
     "CHARCOAL" to Bg(Color(0xFF1A1A19), Color(0xFF151515), Color(0xFF262625), Color(0xFF20201F), Color(0xFF2C2C2A), Color(0xFF363634),
@@ -44,13 +47,20 @@ private val Backgrounds = mapOf(
         Color(0xFFEDEDED), Color(0xFF9E9E9E), Color(0xFF5A5A5A), Color(0xFF2A2A2A)),
 )
 
+/** Nombres de los fondos, en el orden de Ajustes. */
+val BackgroundNames = listOf(
+    "AUTO" to "Según el celular", "GLASS" to "Vidrio ciruela", "LIGHT" to "Claro hielo",
+    "NAVY" to "Azul noche", "CHARCOAL" to "Gris carbón", "OLED" to "Negro OLED",
+)
+val DarkStyleNames = BackgroundNames.filter { it.first != "AUTO" && it.first != "LIGHT" }
+
 /** El fondo elegido (con compatibilidad con la beta 6). */
 fun effectiveBackground(s: AppSettings): String = s.background.ifEmpty {
-    when (s.themeMode) { "LIGHT" -> "LIGHT"; "DARK" -> "NAVY"; else -> "AUTO" }
+    when (s.themeMode) { "LIGHT" -> "LIGHT"; "DARK" -> s.darkStyle; else -> "AUTO" }
 }
 
 private fun scheme(style: String, accent: Int): ColorScheme {
-    val bg = Backgrounds[style] ?: Backgrounds.getValue("NAVY")
+    val bg = Backgrounds[style] ?: Backgrounds.getValue("GLASS")
     val (_, aLight, aDark) = Accents[accent.coerceIn(0, Accents.lastIndex)]
     return if (style == "LIGHT") lightColorScheme(
         primary = aLight, onPrimary = Color.White,

@@ -46,7 +46,7 @@ data class AppSettings(
     /** Fondo: AUTO (según el celular), LIGHT (claro hielo), NAVY (azul noche), CHARCOAL (gris carbón) u OLED (negro). */
     val background: String = "",
     /** Fondo oscuro que se usa en AUTO cuando el celular está en modo oscuro. */
-    val darkStyle: String = "NAVY",
+    val darkStyle: String = "GLASS",
     /** Color de acento (índice de la paleta). */
     val accent: Int = 0,
     /** Ya se avisó sobre el filtro «Sistema» y pidió no volver a mostrarlo. */
@@ -96,7 +96,8 @@ data class AppSettings(
 @Serializable
 data class Config(
     val format: String = "qarentenapp-backup",
-    val version: Int = 2,
+    /** 3: rediseño de vidrio ciruela (el azul noche de fábrica pasa a vidrio). */
+    val version: Int = 3,
     val savedAt: Long = 0L,
     val groups: List<Group> = emptyList(),
     val favorites: List<String> = emptyList(),
