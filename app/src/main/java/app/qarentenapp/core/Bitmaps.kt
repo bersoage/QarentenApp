@@ -139,108 +139,74 @@ object Bitmaps {
         return Color.rgb(ch(Color.red(c), Color.red(other)), ch(Color.green(c), Color.green(other)), ch(Color.blue(c), Color.blue(other)))
     }
 
+    /** Tonos pastel de cada color de grupo (mismo índice que [groupColors]): celeste, durazno, lavanda, menta… */
+    val groupPastel: List<Int> = listOf(
+        0xFFA9C5F5.toInt(), 0xFFF5BCA9.toInt(), 0xFFC6ADF0.toInt(), 0xFFA5D9BE.toInt(),
+        0xFFF2D58A.toInt(), 0xFFF2A9C8.toInt(), 0xFFBFDCA0.toInt(), 0xFFB9C3D6.toInt(),
+    )
+
     /**
-     * Ícono de grupo con carámbanos: fondo del color del grupo, el ícono del rubro en blanco
-     * y carámbanos largos si está congelado o cortitos (derretidos) si está activo.
+     * Ícono pastel de grupo: cuadrado redondeado con relieve suave, el glifo del rubro en blanco
+     * (o el ícono de la app elegida) y el color propio del grupo. Con [badge], un copo chiquito si está
+     * congelado (para accesos directos y widgets, donde no hay texto al lado).
      * Con [adaptive] se dibuja a sangre para íconos adaptativos (el contenido queda en la zona segura).
      */
-    fun group(g: Group, frozen: Boolean, size: Int = 192, adaptive: Boolean = false): Bitmap {
+    fun group(g: Group, frozen: Boolean, size: Int = 192, adaptive: Boolean = false, badge: Boolean = true): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val s = size.toFloat()
-        val base = groupBase[g.color.coerceIn(0, groupBase.lastIndex)]
-        val inset = if (adaptive) s * 0.17f else 0f
-        val n = s - 2 * inset          // lado del área útil
-        fun X(f: Float) = inset + f * n
-        fun Y(f: Float) = inset + f * n
+        val base = groupPastel[g.color.coerceIn(0, groupPastel.lastIndex)]
+        val pad = if (adaptive) 0f else s * 0.04f          // lugar para la sombra
+        val inset = if (adaptive) s * 0.19f else pad
+        val n = s - 2 * inset
+        val r = RectF(pad, pad, s - pad, s - pad * 1.6f)
+        val rad = (s - 2 * pad) * 0.26f
 
-        // Forma y fondo con degradé
-        val shape = Path()
-        if (adaptive) shape.addRect(0f, 0f, s, s, Path.Direction.CW)
-        else shape.addRoundRect(RectF(0f, 0f, s, s), s * 0.22f, s * 0.22f, Path.Direction.CW)
-        c.save()
-        c.clipPath(shape)
-        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, 0f, s, mix(base, Color.WHITE, 0.32f), mix(base, Color.BLACK, 0.28f), Shader.TileMode.CLAMP)
+        // sombra suave
+        if (!adaptive) c.drawRoundRect(RectF(r.left, r.top + s * 0.02f, r.right, r.bottom + s * 0.02f), rad, rad,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = mix(base, Color.BLACK, 0.35f); alpha = 70; maskFilter = BlurMaskFilter(s * 0.025f, BlurMaskFilter.Blur.NORMAL) })
+        val shape = Path().apply {
+            if (adaptive) addRect(0f, 0f, s, s, Path.Direction.CW) else addRoundRect(r, rad, rad, Path.Direction.CW)
         }
-        c.drawRect(0f, 0f, s, s, bg)
-
-        // Ícono del rubro (o de una app)
+        c.save(); c.clipPath(shape)
+        // degradé: más claro arriba a la izquierda, un poco más hondo abajo
+        c.drawRect(0f, 0f, s, s, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, s * 0.6f, s, mix(base, Color.WHITE, 0.35f), mix(base, Color.BLACK, 0.08f), Shader.TileMode.CLAMP)
+        })
+        // brillo arriba (relieve)
+        c.drawRect(0f, 0f, s, s * 0.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, 0f, s * 0.5f, 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        })
+        // glifo o ícono de app
         if (g.icon.startsWith("app:")) {
             val pkg = g.icon.removePrefix("app:")
-            Repo.source.loadIconBitmap(pkg, (n * 0.46f).toInt().coerceAtLeast(48))?.let { b ->
-                val w = n * 0.46f
-                val r = RectF(X(0.5f) - w / 2, Y(0.64f) - w / 2, X(0.5f) + w / 2, Y(0.64f) + w / 2)
-                c.drawBitmap(b, null, r, paint)
+            Repo.source.loadIconBitmap(pkg, (n * 0.56f).toInt().coerceAtLeast(48))?.let { b ->
+                val w = n * 0.56f
+                c.drawBitmap(b, null, RectF(s / 2 - w / 2, s / 2 - w / 2, s / 2 + w / 2, s / 2 + w / 2), paint)
             }
-        } else {
-            val tf = font()
-            if (tf != null) {
-                val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    typeface = tf; color = Color.WHITE; textSize = n * 0.40f; textAlign = Paint.Align.CENTER
-                    setShadowLayer(n * 0.02f, 0f, n * 0.012f, 0x6E001946)
-                }
-                val fm = gp.fontMetrics
-                c.drawText(iconDef(g.icon).glyph, X(0.5f), Y(0.66f) - (fm.ascent + fm.descent) / 2, gp)
+        } else font()?.let { tf ->
+            val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = tf; color = Color.WHITE; textSize = n * 0.50f; textAlign = Paint.Align.CENTER
+                setShadowLayer(n * 0.03f, 0f, n * 0.015f, mix(base, Color.BLACK, 0.4f) and 0x00FFFFFF or 0x66000000)
             }
+            val fm = gp.fontMetrics
+            c.drawText(iconDef(g.icon).glyph, s / 2, (if (adaptive) s / 2 else r.centerY()) - (fm.ascent + fm.descent) / 2, gp)
         }
-
-        // Nieve y carámbanos
-        val rnd = Random(g.id.hashCode())
-        val ice = Path()
-        val capH = if (frozen) 0.20f else 0.15f
-        ice.moveTo(0f, 0f); ice.lineTo(s, 0f); ice.lineTo(s, Y(capH))
-        var x = 1f
-        while (x > 0f) {
-            x -= 0.04f
-            ice.lineTo(X(x.coerceAtLeast(0f)) - if (x <= 0f) inset else 0f, Y(capH + rnd.nextFloat() * 0.04f - 0.015f))
-        }
-        ice.lineTo(0f, Y(capH))
-        ice.close()
-        val count = 9
-        val drops = Path()
-        for (i in 0 until count) {
-            val cx = 0.08f + i * 0.84f / (count - 1) + (rnd.nextFloat() - 0.5f) * 0.03f
-            val len = if (frozen) listOf(0.10f, 0.14f, 0.19f, 0.24f, 0.28f, 0.16f, 0.12f).random(rnd)
-            else listOf(0.03f, 0.05f, 0.07f, 0.04f).random(rnd)
-            val w = (0.05f + rnd.nextFloat() * 0.025f) * (if (frozen) 1f else 0.8f)
-            val top = capH - 0.01f
-            val p = Path()
-            p.moveTo(X(cx - w / 2), Y(top)); p.lineTo(X(cx + w / 2), Y(top))
-            val steps = 12
-            for (k in 1..steps) {
-                val t = k / steps.toFloat(); val ww = w / 2 * Math.pow((1 - t).toDouble(), 1.25).toFloat() + 0.004f
-                p.lineTo(X(cx + ww), Y(top + len * t))
-            }
-            for (k in steps downTo 1) {
-                val t = k / steps.toFloat(); val ww = w / 2 * Math.pow((1 - t).toDouble(), 1.25).toFloat() + 0.004f
-                p.lineTo(X(cx - ww), Y(top + len * t))
-            }
-            p.close()
-            ice.addPath(p)
-            ice.addOval(RectF(X(cx - 0.009f), Y(top + len - 0.009f), X(cx + 0.009f), Y(top + len + 0.013f)), Path.Direction.CW)
-            if (frozen && rnd.nextFloat() < 0.35f) {
-                val gy = top + len + 0.03f + rnd.nextFloat() * 0.04f
-                drops.addOval(RectF(X(cx - 0.009f), Y(gy - 0.011f), X(cx + 0.009f), Y(gy + 0.012f)), Path.Direction.CW)
-            }
-        }
-        val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x590A285A; maskFilter = BlurMaskFilter(n * 0.012f, BlurMaskFilter.Blur.NORMAL)
-        }
-        c.save(); c.translate(0f, n * 0.012f); c.drawPath(ice, shadow); c.restore()
-        c.drawPath(ice, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xEBECF6FF.toInt() })
-        c.drawPath(drops, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xC8ECF6FF.toInt() })
-        // brillo en la nieve
-        c.save(); c.clipPath(ice)
-        c.drawRect(0f, 0f, s, Y(capH * 0.45f), Paint().apply { color = 0x5AFFFFFF })
         c.restore()
-        c.restore()
-
-        // bisel
-        if (!adaptive) c.drawRoundRect(
-            RectF(s * 0.006f, s * 0.006f, s * 0.994f, s * 0.994f), s * 0.22f, s * 0.22f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = s * 0.012f; color = 0x46FFFFFF },
-        )
+        // borde claro (bisel)
+        if (!adaptive) c.drawRoundRect(RectF(r.left + s * 0.005f, r.top + s * 0.005f, r.right - s * 0.005f, r.bottom - s * 0.005f), rad, rad,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = s * 0.012f; color = 0x59FFFFFF })
+        // copo de congelado
+        if (badge && frozen) font()?.let { tf ->
+            val br = s * 0.17f
+            val cx = if (adaptive) s - inset - br * 0.6f else s - br * 0.95f
+            val cy = if (adaptive) s - inset - br * 0.6f else s - br * 0.95f
+            c.drawCircle(cx, cy, br, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFDFEBFC.toInt() })
+            c.drawCircle(cx, cy, br, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = s * 0.02f; color = Color.WHITE })
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; color = 0xFF235C87.toInt(); textSize = br * 1.3f; textAlign = Paint.Align.CENTER }
+            val fm = p.fontMetrics
+            c.drawText("\ueb3b", cx, cy - (fm.ascent + fm.descent) / 2, p)
+        }
         return out
     }
 }

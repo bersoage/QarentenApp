@@ -2,6 +2,13 @@ package app.qarentenapp.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -53,7 +60,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(vm: MainViewModel) {
+fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
     val config by vm.config.collectAsState()
     val mode by vm.mode.collectAsState()
     val s = config.settings
@@ -74,8 +81,14 @@ fun SettingsScreen(vm: MainViewModel) {
         if (uri != null) vm.setAutoBackupTree(uri)
     }
 
+    Column {
+    QTopBar("Ajustes", onBack = back)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
-        Text("Ajustes", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(24.dp, 24.dp, 24.dp, 8.dp))
+        // Tarjeta de marca: isologo completo con la onda
+        Box(Modifier.padding(16.dp).fillMaxWidth().qCard(RoundedCornerShape(18.dp)).height(110.dp)) {
+            Wave(Modifier.align(Alignment.BottomEnd).fillMaxWidth(0.65f).height(56.dp), maxAlpha = 0.24f)
+            BrandFull(Modifier.align(Alignment.Center).padding(horizontal = 20.dp))
+        }
 
         // ---------- Modo ----------
         Section("Cómo congela")
@@ -158,7 +171,7 @@ fun SettingsScreen(vm: MainViewModel) {
         }
         Text("Color de acento", modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp))
         FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Accents.forEachIndexed { i, (name, light, dark) ->
+            AccentOrder.forEach { i -> val (name, light, dark) = Accents[i]
                 androidx.compose.material3.Surface(
                     onClick = { vm.updateSettings { it.copy(accent = i) } },
                     shape = androidx.compose.foundation.shape.CircleShape,
@@ -179,7 +192,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         // ---------- Cajón de cuarentena ----------
         Section("Cajón de cuarentena")
-        Note("Muestra tus apps congeladas para abrirlas de un toque (se descongelan solas). Se abre desde un acceso directo, el mosaico del panel rápido o manteniendo presionado el ícono de Q'App.")
+        Note("Muestra tus apps congeladas para abrirlas de un toque (se descongelan solas). Se abre desde un acceso directo, el mosaico del panel rápido o manteniendo presionado el ícono de Q'app.")
         ToggleRow("Pantalla completa", "Si está apagado, se abre como ventana flotante", s.drawerFullscreen) { on ->
             vm.updateSettings { it.copy(drawerFullscreen = on) }
         }
@@ -211,7 +224,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         // ---------- Widgets y accesos ----------
         Section("Widgets y accesos directos")
-        Note("Widget: mantené presionada la pantalla de inicio → Widgets → Q'App. Podés elegir un grupo o una app y su apariencia.\n\nAcceso directo de grupo: mantené presionado un grupo → «Agregar a pantalla de inicio».\n\nPanel rápido: editá los mosaicos del panel y sumá «Cajón de cuarentena» y «Menú rápido».")
+        Note("Widget: mantené presionada la pantalla de inicio → Widgets → Q'app. Podés elegir un grupo o una app y su apariencia.\n\nAcceso directo de grupo: mantené presionado un grupo → «Agregar a pantalla de inicio».\n\nPanel rápido: editá los mosaicos del panel y sumá «Cajón de cuarentena» y «Menú rápido».")
         Row(Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) {
             OutlinedButton(onClick = {
                 ctx.startActivity(Intent(ctx, PopupActivity::class.java).putExtra(PopupActivity.EXTRA_MODE, PopupActivity.MODE_QUICK))
@@ -220,7 +233,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         // ---------- Seguridad ----------
         Section("Seguridad")
-        ToggleRow("Bloquear Q'App al abrirla", "Pide el método de «Protección de grupos» para abrir Q'App y para usar widgets y accesos directos", s.protectionEnabled) { on ->
+        ToggleRow("Bloquear Q'app al abrirla", "Pide el método de «Protección de grupos» para abrir Q'app y para usar widgets y accesos directos", s.protectionEnabled) { on ->
             if (on && Biometrics.effective(null) == "PASSWORD" && s.passwordHash == null) setPassword = true
             else vm.setProtection(on)
         }
@@ -232,13 +245,13 @@ fun SettingsScreen(vm: MainViewModel) {
         val m = Biometrics.effective(null)
         Radio("Huella o bloqueo del celular (patrón, PIN)", m == "DEVICE") { vm.updateSettings { it.copy(lockMethod = "DEVICE") } }
         Radio("Solo huella", m == "BIOMETRIC") { vm.updateSettings { it.copy(lockMethod = "BIOMETRIC") } }
-        Radio("Contraseña de Q'App", m == "PASSWORD") { vm.updateSettings { it.copy(lockMethod = "PASSWORD") } }
+        Radio("Contraseña de Q'app", m == "PASSWORD") { vm.updateSettings { it.copy(lockMethod = "PASSWORD") } }
         Text("Cuánto dura el desbloqueo", modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         listOf(0 to "Hasta que salgas del grupo", 1 to "1 minuto", 5 to "5 minutos", 15 to "15 minutos").forEach { (m, l) ->
             Radio(l, s.unlockMinutes == m) { vm.updateSettings { it.copy(unlockMinutes = m) } }
         }
         TextButton(onClick = { setGroupPw = true }, modifier = Modifier.padding(horizontal = 12.dp)) {
-            Text(if (s.passwordHash == null) "Crear contraseña de Q'App" else "Cambiar contraseña de Q'App")
+            Text(if (s.passwordHash == null) "Crear contraseña de Q'app" else "Cambiar contraseña de Q'app")
         }
 
         // ---------- Actualizaciones ----------
@@ -249,12 +262,12 @@ fun SettingsScreen(vm: MainViewModel) {
         ToggleRow("Volver a congelar sola", "Pone de nuevo en cuarentena esas apps sin preguntar", s.autoRequarantine) { on ->
             vm.updateSettings { it.copy(autoRequarantine = on) }
         }
-        ToggleRow("Volver a congelar al reiniciar", "Al prender el celular, vuelve a congelar las apps que descongelaste desde Q'App. Con Shizuku, lo hace apenas Shizuku esté activo.", s.refreezeOnBoot) { on ->
+        ToggleRow("Volver a congelar al reiniciar", "Al prender el celular, vuelve a congelar las apps que descongelaste desde Q'app. Con Shizuku, lo hace apenas Shizuku esté activo.", s.refreezeOnBoot) { on ->
             vm.updateSettings { it.copy(refreezeOnBoot = on) }
         }
 
-        // ---------- Versiones nuevas de Q'App ----------
-        Section("Versiones nuevas de Q'App")
+        // ---------- Versiones nuevas de Q'app ----------
+        Section("Versiones nuevas de Q'app")
         ToggleRow("Avisar versiones nuevas", "Una vez por día consulta en GitHub si hay una beta nueva. No manda ningún dato.", s.checkUpdates) { on ->
             vm.updateSettings { it.copy(checkUpdates = on) }
         }
@@ -285,28 +298,25 @@ fun SettingsScreen(vm: MainViewModel) {
         }
 
         // ---------- Acerca de ----------
-        Section("Acerca de")
-        Row(Modifier.fillMaxWidth().padding(end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Section("Q’app")
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = about).heightIn(min = 52.dp).padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(Modifier.weight(1f)) {
-                Column(Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) {
-                    Text("QarentenApp", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text("Versión ${BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Creada por Bernardo Soage", modifier = Modifier.padding(top = 6.dp))
-                    Text("Corrientes, Argentina · 2026", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("🖐️ Combinala con GestuBernS: abrí tus grupos con un gesto.", fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 8.dp).clickable { G2b.openOrGet(ctx) })
-                }
-                TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
+                Text("Acerca de")
+                Text("Versión ${BuildConfig.VERSION_NAME}, créditos", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            AppIconLarge()
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
+        TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
+    }
     }
 
     if (warnSystem) AlertDialog(
         onDismissRequest = { warnSystem = false },
         title = { Text("Apps del sistema") },
-        text = { Text("Congelar la app del sistema equivocada puede hacer que algo del celular deje de funcionar. Q'App protege las esenciales, pero usá esta opción solo si sabés qué estás congelando.") },
+        text = { Text("Congelar la app del sistema equivocada puede hacer que algo del celular deje de funcionar. Q'app protege las esenciales, pero usá esta opción solo si sabés qué estás congelando.") },
         confirmButton = {
             TextButton(onClick = { warnSystem = false; vm.updateSettings { it.copy(showSystem = true, showSystemWarned = true) } }) { Text("Entiendo, mostrar") }
         },
@@ -328,12 +338,12 @@ fun SettingsScreen(vm: MainViewModel) {
         AlertDialog(
             onDismissRequest = { report = false },
             title = { Text("Reporte de error") },
-            text = { Text("Se va a compartir información técnica: modelo del celular, versión de Android, modo y los últimos comandos que ejecutó Q'App (con los nombres de paquete de las apps). Elegí con qué app enviarlo.") },
+            text = { Text("Se va a compartir información técnica: modelo del celular, versión de Android, modo y los últimos comandos que ejecutó Q'app (con los nombres de paquete de las apps). Elegí con qué app enviarlo.") },
             confirmButton = {
                 TextButton(onClick = {
                     report = false
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Reporte de error QarentenApp ${BuildConfig.VERSION_NAME}")
+                        .putExtra(Intent.EXTRA_SUBJECT, "Reporte de error QuarentenApp ${BuildConfig.VERSION_NAME}")
                         .putExtra(Intent.EXTRA_TEXT, text)
                     runCatching { ctx.startActivity(Intent.createChooser(send, "Enviar reporte").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }) { Text("Compartir") }
@@ -382,7 +392,7 @@ private fun ToggleRow(title: String, sub: String, checked: Boolean, onChange: (B
 }
 
 /**
- * El ícono de Q'App en grande, igual al del launcher: fondo + frente del ícono adaptativo.
+ * El ícono de Q'app en grande, igual al del launcher: fondo + frente del ícono adaptativo.
  * Las capas miden 108 y el launcher muestra el centro (72): por eso se amplían ×1,5 y se recortan.
  */
 @Composable
@@ -394,7 +404,51 @@ private fun AppIconLarge(size: androidx.compose.ui.unit.Dp = 120.dp) {
         val layer = Modifier.requiredSize(size * 1.5f)
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_bg), null, layer,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_foreground), "Ícono de Q'App", layer,
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_foreground), "Ícono de Q'app", layer,
             contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+    }
+}
+
+/** Isologo completo «QuarentenApp» (de 210 a 240 dp de ancho). */
+@Composable
+fun BrandFull(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Image(
+        androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.marca_completa), contentDescription = "QuarentenApp",
+        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        modifier = modifier.widthIn(max = 240.dp).fillMaxWidth(),
+    )
+}
+
+/** Acerca de: isologo, versión real, firma y el ícono grande a la derecha. */
+@Composable
+fun AboutScreen(vm: MainViewModel, back: () -> Unit) {
+    val ctx = LocalContext.current
+    Column {
+        QTopBar("Acerca de", onBack = back)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            BrandFull(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 12.dp))
+            Box(Modifier.fillMaxWidth().qCard(RoundedCornerShape(18.dp))) {
+                Wave(Modifier.align(Alignment.BottomEnd).fillMaxWidth(0.65f).height(64.dp), maxAlpha = 0.24f)
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "Versión ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer)
+                                .padding(horizontal = 12.dp, vertical = 4.dp),
+                        )
+                        Text("Creada por Bernardo Soage", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text("Corrientes, Argentina · 2026", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    AppIconLarge(60.dp)
+                }
+            }
+            Text(
+                "🖐️ Combinala con GestuBernS: abrí tus grupos con un gesto.", fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable { G2b.openOrGet(ctx) }.padding(vertical = 8.dp),
+            )
+        }
     }
 }

@@ -73,7 +73,7 @@ object Freezer {
 
     /**
      * Ejecuta [command] pasándole [input] por la entrada estándar (por ejemplo, un APK a `pm install -S`).
-     * Con Shizuku el comando corre como «shell», que no puede leer los archivos privados de Q'App: por eso va por stdin.
+     * Con Shizuku el comando corre como «shell», que no puede leer los archivos privados de Q'app: por eso va por stdin.
      */
     suspend fun runWithInput(mode: Mode, command: String, input: java.io.File): ShellResult = withContext(Dispatchers.IO) {
         runCatching {

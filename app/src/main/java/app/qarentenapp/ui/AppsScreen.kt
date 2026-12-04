@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -245,8 +246,7 @@ fun AppsScreen(vm: MainViewModel, openApp: (String) -> Unit) {
     val list = rememberFiltered(vm, query, filters, perms)
 
     Column {
-        Text("Todas las apps", fontSize = 28.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 12.dp))
+        Spacer(Modifier.height(8.dp))
         SearchAndFilters(vm, query, { query = it }, filters, { filters = it }, perms.size, count = list.size,
             onPerms = { vm.loadPermissions(); permsDialog = true })
         LazyColumn {

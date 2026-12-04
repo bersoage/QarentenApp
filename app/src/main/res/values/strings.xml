@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Q\'App</string>
+    <string name="app_name">Q\'app</string>
     <string name="widget_desc">Congelá o activá un grupo o una app de un toque</string>
     <string name="widget_app_desc">Congelá o descongelá una app de un toque</string>
     <string name="widget_group_desc">Congelá o descongelá un grupo entero de un toque</string>

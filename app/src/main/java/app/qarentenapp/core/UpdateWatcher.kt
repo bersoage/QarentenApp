@@ -66,7 +66,7 @@ class WatchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     }
 }
 
-/** Al prender el celular o al actualizar Q'App: revisar la cuarentena. */
+/** Al prender el celular o al actualizar Q'app: revisar la cuarentena. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {

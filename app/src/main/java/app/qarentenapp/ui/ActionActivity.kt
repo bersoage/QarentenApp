@@ -37,7 +37,7 @@ class ActionActivity : FragmentActivity() {
                 auth.ask(groupAuth.first, groupAuth.second, onDenied = { finish() }) { perform(intent) }
             }
             Security.appLocked(s) -> setContent { QTheme { AuthGate(auth) } }.also {
-                auth.ask("Desbloquear Q'App", onDenied = { finish() }) { perform(intent) }
+                auth.ask("Desbloquear Q'app", onDenied = { finish() }) { perform(intent) }
             }
             else -> perform(intent)
         }

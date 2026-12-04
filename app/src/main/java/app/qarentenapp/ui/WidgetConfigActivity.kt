@@ -100,7 +100,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         "app" -> "Widget de app"
                         "group" -> "Widget de grupo"
                         "groupwin" -> "Widget de ventana de grupo"
-                        else -> "Widget de Q'App"
+                        else -> "Widget de Q'app"
                     },
                     fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp),
                 )
@@ -127,7 +127,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 LazyColumn(Modifier.weight(1f)) {
                     if (kind == "group") {
                         if (config.groups.isEmpty()) item {
-                            Text("Todavía no tenés grupos. Creá uno en Q'App.", modifier = Modifier.padding(20.dp),
+                            Text("Todavía no tenés grupos. Creá uno en Q'app.", modifier = Modifier.padding(20.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         items(config.groups, key = { it.id }) { g ->

@@ -10,7 +10,7 @@ data class Proposal(val name: String, val icon: String, val color: Int, val pack
 
 /**
  * «Auto agrupar», sin internet. Para cada app (de usuario y con ícono) busca el rubro en este orden:
- *  1. Una lista de apps conocidas incluida en Q'App.
+ *  1. Una lista de apps conocidas incluida en Q'app.
  *  2. Palabras clave en el nombre y el paquete.
  *  3. La categoría que declara la propia app en Android.
  * Las que no encajan quedan afuera, para agregarlas a mano.

@@ -3,7 +3,7 @@
     <style name="Theme.QApp" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">@color/qapp_plum</item>
+        <item name="android:windowBackground">@color/qapp_window</item>
     </style>
 
     <!-- Ventanas flotantes: cajón de cuarentena, menú rápido, accesos directos -->
@@ -27,7 +27,8 @@
     </style>
 
     <color name="qapp_navy">#001A5C</color>
-    <color name="qapp_plum">#15121A</color>
+    <!-- Fondo de la ventana mientras carga: claro pastel (y oscuro pastel en values-night) -->
+    <color name="qapp_window">#F8F4FC</color>
     <color name="qapp_blue">#2F5E8E</color>
     <color name="qapp_ice">#3FD0F5</color>
 </resources>

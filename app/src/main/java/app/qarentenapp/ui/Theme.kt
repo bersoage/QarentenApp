@@ -25,7 +25,13 @@ val Accents: List<Triple<String, Color, Color>> = listOf(
     Triple("Naranja", Color(0xFFB4531F), Color(0xFFF7B48A)),
     Triple("Rojo", Color(0xFFB3261E), Color(0xFFFFB4AB)),
     Triple("Dorado", Color(0xFF8A6A12), Color(0xFFE8C66A)),
+    Triple("Lavanda", Color(0xFFCDB4F7), Color(0xFFCCB7F6)),
 )
+
+/** Lavanda: el color de la marca pastel (por defecto). */
+const val LAVENDER_ACCENT = 8
+/** Orden de los colores en Ajustes: lavanda primero. */
+val AccentOrder = listOf(LAVENDER_ACCENT) + (0 until LAVENDER_ACCENT)
 
 /** Fondos: tonos de superficie de cada estilo. */
 private data class Bg(
@@ -36,9 +42,11 @@ private data class Bg(
 private val Backgrounds = mapOf(
     "LIGHT" to Bg(Color(0xFFF0F6FC), Color.White, Color.White, Color(0xFFE6EEF7), Color(0xFFE1EBF6), Color(0xFFD8E3F0),
         Color(0xFF14202C), Color(0xFF56626F), Color(0xFF8A97A6), Color(0xFFC5CED8)),
-    // Vidrio ciruela: grafito con un matiz ciruela tenue (rediseño 2026-12)
-    "GLASS" to Bg(Color(0xFF15121A), Color(0xFF100E14), Color(0xFF1C1822), Color(0xFF201B27), Color(0xFF29232F), Color(0xFF332C3A),
-        Color(0xFFF3EEF6), Color(0xFFADA4B5), Color(0xFF6B6275), Color(0xFF3A3342)),
+    // Pastel (rediseño 2026-12): roles de la guía apps/qarentenapp-interfaz.md
+    "PASTEL_LIGHT" to Bg(Color(0xFFF8F4FC), Color(0xFFF1E9FA), Color(0xFFF7F1FB), Color(0xFFF7F1FB), Color(0xFFECE3F5), Color(0xFFECE3F5),
+        Color(0xFF2C173B), Color(0xFF5B4A64), Color(0xFFDED0EC), Color(0xFFDED0EC)),
+    "PASTEL_DARK" to Bg(Color(0xFF1E1928), Color(0xFF292334), Color(0xFF302A3D), Color(0xFF302A3D), Color(0xFF383143), Color(0xFF383143),
+        Color(0xFFF7F2FC), Color(0xFFC9BED5), Color(0xFF4C425B), Color(0xFF4C425B)),
     "NAVY" to Bg(Color(0xFF0C1830), Color(0xFF0A1428), Color(0xFF162646), Color(0xFF10203E), Color(0xFF1C2E52), Color(0xFF26395F),
         Color(0xFFE8F0FA), Color(0xFF96AAC8), Color(0xFF5E739A), Color(0xFF32466A)),
     "CHARCOAL" to Bg(Color(0xFF1A1A19), Color(0xFF151515), Color(0xFF262625), Color(0xFF20201F), Color(0xFF2C2C2A), Color(0xFF363634),
@@ -49,10 +57,13 @@ private val Backgrounds = mapOf(
 
 /** Nombres de los fondos, en el orden de Ajustes. */
 val BackgroundNames = listOf(
-    "AUTO" to "Según el celular", "GLASS" to "Vidrio ciruela", "LIGHT" to "Claro hielo",
-    "NAVY" to "Azul noche", "CHARCOAL" to "Gris carbón", "OLED" to "Negro OLED",
+    "AUTO" to "Según el sistema", "PASTEL_LIGHT" to "Claro pastel", "PASTEL_DARK" to "Oscuro pastel",
+    "LIGHT" to "Claro hielo", "NAVY" to "Azul noche", "CHARCOAL" to "Gris carbón", "OLED" to "Negro OLED",
 )
-val DarkStyleNames = BackgroundNames.filter { it.first != "AUTO" && it.first != "LIGHT" }
+/** De noche (con «Según el sistema»): los fondos oscuros. */
+val DarkStyleNames = BackgroundNames.filter { it.first in setOf("PASTEL_DARK", "NAVY", "CHARCOAL", "OLED") }
+
+private fun isLightStyle(style: String) = style == "LIGHT" || style == "PASTEL_LIGHT"
 
 /** El fondo elegido (con compatibilidad con la beta 6). */
 fun effectiveBackground(s: AppSettings): String = s.background.ifEmpty {
@@ -60,23 +71,57 @@ fun effectiveBackground(s: AppSettings): String = s.background.ifEmpty {
 }
 
 private fun scheme(style: String, accent: Int): ColorScheme {
-    val bg = Backgrounds[style] ?: Backgrounds.getValue("GLASS")
-    val (_, aLight, aDark) = Accents[accent.coerceIn(0, Accents.lastIndex)]
-    return if (style == "LIGHT") lightColorScheme(
-        primary = aLight, onPrimary = Color.White,
-        primaryContainer = lerp(aLight, Color.White, 0.82f), onPrimaryContainer = lerp(aLight, Color.Black, 0.4f),
-        secondary = aLight, onSecondary = Color.White,
-        secondaryContainer = lerp(aLight, Color.White, 0.86f), onSecondaryContainer = lerp(aLight, Color.Black, 0.45f),
+    val bg = Backgrounds[style] ?: Backgrounds.getValue("PASTEL_DARK")
+    val a = accent.coerceIn(0, Accents.lastIndex)
+    val (_, aLight0, aDark0) = Accents[a]
+    // Lavanda en texto: un tono firme (el de la guía, #CDB4F7, se usa de relleno en primaryContainer)
+    val lav = a == LAVENDER_ACCENT
+    val aLight = if (lav) Color(0xFF6E4BB0) else aLight0
+    val aDark = if (lav) Color(0xFFCCB7F6) else aDark0
+    val onAction = Color(0xFF261534)
+    if (style.startsWith("PASTEL")) {
+        val light = style == "PASTEL_LIGHT"
+        val action = if (lav) (if (light) Color(0xFFCDB4F7) else Color(0xFFCCB7F6)) else lerp(aDark0, Color.White, 0.25f)
+        val common = { cs: ColorScheme -> cs }
+        return if (light) lightColorScheme(
+            primary = aLight, onPrimary = Color.White,
+            primaryContainer = action, onPrimaryContainer = onAction,
+            secondary = aLight, onSecondary = Color.White,
+            secondaryContainer = action.copy(alpha = 1f), onSecondaryContainer = onAction,
+            background = bg.background, onBackground = bg.text, surface = bg.background, onSurface = bg.text,
+            surfaceVariant = bg.highest, onSurfaceVariant = bg.sub,
+            surfaceContainerLowest = bg.lowest, surfaceContainerLow = bg.low, surfaceContainer = bg.container,
+            surfaceContainerHigh = bg.high, surfaceContainerHighest = bg.highest,
+            outline = Color(0xFFB9A8CC), outlineVariant = bg.outlineVariant, error = Color(0xFFB3261E),
+        ).let(common) else darkColorScheme(
+            primary = aDark, onPrimary = onAction,
+            primaryContainer = action, onPrimaryContainer = onAction,
+            secondary = aDark, onSecondary = onAction,
+            secondaryContainer = action, onSecondaryContainer = onAction,
+            background = bg.background, onBackground = bg.text, surface = bg.background, onSurface = bg.text,
+            surfaceVariant = bg.highest, onSurfaceVariant = bg.sub,
+            surfaceContainerLowest = bg.lowest, surfaceContainerLow = bg.low, surfaceContainer = bg.container,
+            surfaceContainerHigh = bg.high, surfaceContainerHighest = bg.highest,
+            outline = Color(0xFF7D7090), outlineVariant = bg.outlineVariant, error = Color(0xFFFFB4AB),
+        )
+    }
+    val pL = if (lav) Color(0xFF6A4FB3) else aLight0
+    val pD = if (lav) Color(0xFFC3B1F5) else aDark0
+    return if (isLightStyle(style)) lightColorScheme(
+        primary = pL, onPrimary = Color.White,
+        primaryContainer = lerp(pL, Color.White, 0.82f), onPrimaryContainer = lerp(pL, Color.Black, 0.4f),
+        secondary = pL, onSecondary = Color.White,
+        secondaryContainer = lerp(pL, Color.White, 0.86f), onSecondaryContainer = lerp(pL, Color.Black, 0.45f),
         background = bg.background, onBackground = bg.text, surface = bg.background, onSurface = bg.text,
         surfaceVariant = bg.highest, onSurfaceVariant = bg.sub,
         surfaceContainerLowest = bg.lowest, surfaceContainerLow = bg.low, surfaceContainer = bg.container,
         surfaceContainerHigh = bg.high, surfaceContainerHighest = bg.highest,
         outline = bg.outline, outlineVariant = bg.outlineVariant, error = Color(0xFFB3261E),
     ) else darkColorScheme(
-        primary = aDark, onPrimary = lerp(aLight, Color.Black, 0.6f),
-        primaryContainer = lerp(aLight, bg.background, 0.35f), onPrimaryContainer = lerp(aDark, Color.White, 0.6f),
-        secondary = aDark, onSecondary = lerp(aLight, Color.Black, 0.6f),
-        secondaryContainer = lerp(aLight, bg.background, 0.5f), onSecondaryContainer = lerp(aDark, Color.White, 0.6f),
+        primary = pD, onPrimary = lerp(pL, Color.Black, 0.6f),
+        primaryContainer = lerp(pL, bg.background, 0.35f), onPrimaryContainer = lerp(pD, Color.White, 0.6f),
+        secondary = pD, onSecondary = lerp(pL, Color.Black, 0.6f),
+        secondaryContainer = lerp(pL, bg.background, 0.5f), onSecondaryContainer = lerp(pD, Color.White, 0.6f),
         background = bg.background, onBackground = bg.text, surface = bg.background, onSurface = bg.text,
         surfaceVariant = bg.highest, onSurfaceVariant = bg.sub,
         surfaceContainerLowest = bg.lowest, surfaceContainerLow = bg.low, surfaceContainer = bg.container,
@@ -85,13 +130,17 @@ private fun scheme(style: String, accent: Int): ColorScheme {
     )
 }
 
-/** Colores propios de Q'App: fondo (claro, azul noche, gris carbón, negro OLED o según el celular) y acento. */
+/** Colores propios de Q'app: fondo (claro, azul noche, gris carbón, negro OLED o según el celular) y acento. */
 @Composable
 fun QTheme(content: @Composable () -> Unit) {
     val s = Repo.config.collectAsState().value.settings
     val style = when (val b = effectiveBackground(s)) {
-        "AUTO" -> if (isSystemInDarkTheme()) s.darkStyle else "LIGHT"
+        "AUTO" -> if (isSystemInDarkTheme()) s.darkStyle.let { if (it == "GLASS") "PASTEL_DARK" else it } else "PASTEL_LIGHT"
+        "GLASS" -> "PASTEL_DARK"
         else -> b
     }
-    MaterialTheme(colorScheme = scheme(style, s.accent), content = content)
+    val cs = scheme(style, s.accent)
+    androidx.compose.runtime.CompositionLocalProvider(LocalQColors provides if (isLightStyle(style)) PastelLight else PastelDark) {
+        MaterialTheme(colorScheme = cs, typography = QTypography, content = content)
+    }
 }

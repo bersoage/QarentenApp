@@ -46,9 +46,9 @@ data class AppSettings(
     /** Fondo: AUTO (según el celular), LIGHT (claro hielo), NAVY (azul noche), CHARCOAL (gris carbón) u OLED (negro). */
     val background: String = "",
     /** Fondo oscuro que se usa en AUTO cuando el celular está en modo oscuro. */
-    val darkStyle: String = "GLASS",
+    val darkStyle: String = "PASTEL_DARK",
     /** Color de acento (índice de la paleta). */
-    val accent: Int = 0,
+    val accent: Int = 8,
     /** Ya se avisó sobre el filtro «Sistema» y pidió no volver a mostrarlo. */
     val systemFilterWarned: Boolean = false,
     /** Ya se mostró el cartel de bienvenida. */
@@ -73,11 +73,11 @@ data class AppSettings(
     // Actualizaciones
     val monitorUpdates: Boolean = true,
     val autoRequarantine: Boolean = false,
-    /** Al prender el celular, volver a congelar las apps que se descongelaron desde Q'App. */
+    /** Al prender el celular, volver a congelar las apps que se descongelaron desde Q'app. */
     val refreezeOnBoot: Boolean = false,
     /** La tarjeta «Mejor con GestuBernS» se ocultó de Grupos (queda en Ajustes). */
     val hideG2bCard: Boolean = false,
-    // Versiones nuevas de Q'App
+    // Versiones nuevas de Q'app
     /** Consultar en GitHub si hay una beta nueva (como mucho una vez por día). */
     val checkUpdates: Boolean = true,
     val lastUpdateCheck: Long = 0L,
@@ -96,14 +96,14 @@ data class AppSettings(
 @Serializable
 data class Config(
     val format: String = "qarentenapp-backup",
-    /** 3: rediseño de vidrio ciruela (el azul noche de fábrica pasa a vidrio). */
-    val version: Int = 3,
+    /** 4: rediseño pastel (lo de fábrica pasa a pastel y lavanda). */
+    val version: Int = 4,
     val savedAt: Long = 0L,
     val groups: List<Group> = emptyList(),
     val favorites: List<String> = emptyList(),
     /** Apps que el usuario puso en cuarentena (para re-congelarlas tras un formateo o una actualización). */
     val quarantined: Set<String> = emptySet(),
-    /** Apps descongeladas desde Q'App (para la notificación de "activas"). */
+    /** Apps descongeladas desde Q'app (para la notificación de "activas"). */
     val active: Set<String> = emptySet(),
     /** Hay que volver a congelar las activas (se reinició el celular y todavía no se pudo). */
     val refreezePending: Boolean = false,

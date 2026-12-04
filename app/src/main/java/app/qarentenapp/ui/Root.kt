@@ -112,34 +112,11 @@ fun QRoot(vm: MainViewModel) {
         onSelf = { vm.markWelcomeShown() },
     )
 
-    val entry by nav.currentBackStackEntryAsState()
-    val route = entry?.destination?.route ?: "groups"
-    val tabs = listOf("groups", "apps", "settings")
-
     Scaffold(
-        modifier = Modifier.glassBackground(),
-        containerColor = Color.Transparent,
+        modifier = Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background),
+        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.background,
         contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snack) },
-        bottomBar = {
-            val cs = androidx.compose.material3.MaterialTheme.colorScheme
-            if (route in tabs) NavigationBar(
-                containerColor = cs.surfaceContainerLow.copy(alpha = 0.96f),
-                modifier = Modifier.drawBehind {
-                    drawLine(cs.onSurface.copy(alpha = 0.08f), Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
-                },
-            ) {
-                val colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = cs.primary, selectedTextColor = cs.onSurface,
-                    indicatorColor = cs.primary.copy(alpha = 0.16f),
-                    unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
-                )
-                @Composable fun lbl(t: String, sel: Boolean) = Text(t, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
-                NavigationBarItem(route == "groups", { nav.tab("groups") }, { Icon(Icons.Outlined.GridView, null) }, label = { lbl("Grupos", route == "groups") }, colors = colors)
-                NavigationBarItem(route == "apps", { nav.tab("apps") }, { Icon(Icons.AutoMirrored.Outlined.List, null) }, label = { lbl("Todas las apps", route == "apps") }, colors = colors)
-                NavigationBarItem(route == "settings", { nav.tab("settings") }, { Icon(Icons.Outlined.Settings, null) }, label = { lbl("Ajustes", route == "settings") }, colors = colors)
-            }
-        },
     ) { pad ->
       Column(Modifier.padding(pad)) {
         // Aviso de versión nueva
@@ -149,13 +126,17 @@ fun QRoot(vm: MainViewModel) {
         NavHost(nav, startDestination = "groups", modifier = Modifier.weight(1f)) {
             composable("groups") {
                 GroupsScreen(vm,
+                    menu = { nav.navigate(it) },
                     open = { nav.navigate("group/$it") },
                     created = { nav.navigate("group/$it"); nav.navigate("pick/$it") },
                     openApp = { nav.navigate("app/$it") },
                     autoGroup = { nav.navigate("autogroup") })
             }
-            composable("apps") { AppsScreen(vm, openApp = { nav.navigate("app/$it") }) }
-            composable("settings") { SettingsScreen(vm) }
+            composable("apps") {
+                Column { QTopBar("Todas las apps", onBack = { nav.popBackStack() }); AppsScreen(vm, openApp = { nav.navigate("app/$it") }) }
+            }
+            composable("settings") { SettingsScreen(vm, back = { nav.popBackStack() }, about = { nav.navigate("about") }) }
+            composable("about") { AboutScreen(vm, back = { nav.popBackStack() }) }
             composable("group/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
                 val id = it.arguments?.getString("id") ?: return@composable
                 GroupScreen(vm, id, back = { nav.popBackStack() }, pick = { nav.navigate("pick/$id") }, openApp = { p -> nav.navigate("app/$p") })
@@ -174,7 +155,7 @@ fun QRoot(vm: MainViewModel) {
     }
 }
 
-/** Cartel arriba de todo: hay una beta nueva de Q'App, y se baja e instala desde acá mismo. */
+/** Cartel arriba de todo: hay una beta nueva de Q'app, y se baja e instala desde acá mismo. */
 @Composable
 private fun UpdateBanner(beta: Int, step: MainViewModel.UpdateStep, vm: MainViewModel) {
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
@@ -227,30 +208,28 @@ private fun NavController.tab(route: String) = navigate(route) {
 
 @Composable
 fun Splash() {
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxSize().background(Navy).padding(28.dp),
+        Modifier.fillMaxSize().background(cs.background).padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Image(painterResource(R.drawable.logo_candado), contentDescription = null, modifier = Modifier.height(220.dp))
-        Spacer(Modifier.height(32.dp))
-        Image(
-            painterResource(R.drawable.logo_texto), contentDescription = "QarentenApp",
-            modifier = Modifier.width(300.dp),
-        )
+        QSymbol(140.dp)
         Spacer(Modifier.height(28.dp))
+        BrandFull()
+        Spacer(Modifier.height(24.dp))
         Text(
             "Congelá lo que no usás.\nActivalo cuando lo necesitás.",
-            color = Color(0xFFBFD3F2), fontSize = 16.sp, textAlign = TextAlign.Center,
+            color = cs.onSurfaceVariant, fontSize = 16.sp, textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(40.dp))
+        Spacer(Modifier.height(36.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(18.dp), color = Ice, strokeWidth = 2.5.dp)
+            CircularProgressIndicator(Modifier.size(18.dp), color = cs.primary, strokeWidth = 2.5.dp)
             Spacer(Modifier.width(10.dp))
-            Text("Cargando tus apps…", color = Color(0xFFBFD3F2), fontSize = 13.sp)
+            Text("Cargando tus apps…", color = cs.onSurfaceVariant, fontSize = 13.sp)
         }
         Spacer(Modifier.height(48.dp))
-        Text("por Bernardo Soage", color = Color(0xFF7F95C2), fontSize = 12.sp)
+        Text("por Bernardo Soage", color = cs.onSurfaceVariant, fontSize = 12.sp)
     }
 }
 
@@ -258,18 +237,18 @@ fun Splash() {
 @Composable
 fun BrandMark() {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Image(painterResource(R.drawable.logo_candado), contentDescription = null, modifier = Modifier.height(28.dp))
+        Image(painterResource(R.drawable.marca_q), contentDescription = null, modifier = Modifier.height(28.dp))
         Spacer(Modifier.width(8.dp))
         Text(buildBrand(), fontSize = 16.sp)
     }
 }
 
-/** Cartel de bienvenida: explica Q'App y ofrece ayuda para armar los grupos. */
+/** Cartel de bienvenida: explica Q'app y ofrece ayuda para armar los grupos. */
 @Composable
 fun WelcomeDialog(onHelp: () -> Unit, onSelf: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("¡Bienvenido a Q'App! ❄️") },
+        title = { Text("¡Bienvenido a Q'app! ❄️") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Congelá las apps que no usás todo el tiempo. Una app congelada no consume batería ni datos, no te manda notificaciones y desaparece del cajón de aplicaciones hasta que la necesites.")

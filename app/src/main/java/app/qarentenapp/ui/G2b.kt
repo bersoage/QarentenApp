@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.qarentenapp.core.Updater
 
-/** GestuBernS (G2B): la app hermana que abre con gestos lo que Q'App congela. */
+/** GestuBernS (G2B): la app hermana que abre con gestos lo que Q'app congela. */
 object G2b {
     const val PKG = "app.gestuberns"
     const val RELEASES = "https://github.com/bersoage/GestuBernS/releases/latest"
@@ -54,7 +54,7 @@ fun G2bCard(onHide: (() -> Unit)? = null, onShow: (() -> Unit)? = null, modifier
             Text("Mejor con GestuBernS 🖐️", fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                 color = MaterialTheme.colorScheme.onSecondaryContainer)
             Text(
-                "Q'App congela lo que casi no usás. GestuBernS te lo abre en el momento justo: " +
+                "Q'app congela lo que casi no usás. GestuBernS te lo abre en el momento justo: " +
                     "un gesto de 3 dedos y aparece tu grupo, o su launchpad flotante con todo. " +
                     "100 apps instaladas, ninguna molestando de fondo.",
                 fontSize = 14.sp, color = MaterialTheme.colorScheme.onSecondaryContainer,

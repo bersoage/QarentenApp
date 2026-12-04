@@ -167,12 +167,12 @@ fun GroupTile(g: app.qarentenapp.data.Group, frozen: Boolean, size: Dp) {
     var bmp by remember(g, frozen, px) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(g, frozen, px) {
         bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching { app.qarentenapp.core.Bitmaps.group(g, frozen, px.coerceAtLeast(48)).asImageBitmap() }.getOrNull()
+            runCatching { app.qarentenapp.core.Bitmaps.group(g, frozen, px.coerceAtLeast(48), badge = false).asImageBitmap() }.getOrNull()
         }
     }
     val b = bmp
     if (b != null) Image(b, contentDescription = null, modifier = Modifier.size(size))
-    else Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(groupColors(g.color).first))
+    else Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.26f)).background(androidx.compose.ui.graphics.Color(app.qarentenapp.core.Bitmaps.groupPastel[g.color.coerceIn(0, 7)])))
 }
 
 /** Pedido de confirmación para congelar apps del sistema. */

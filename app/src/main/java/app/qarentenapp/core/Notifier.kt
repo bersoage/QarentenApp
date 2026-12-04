@@ -21,7 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Notificación de apps activas (las que descongelaste desde Q'App), en grilla o lista,
+ * Notificación de apps activas (las que descongelaste desde Q'app), en grilla o lista,
  * y avisos de apps en cuarentena que se activaron solas (por una actualización).
  */
 object Notifier {
@@ -201,7 +201,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     }
                     Notifier.ACTION_TOGGLE -> intent.getStringExtra(Notifier.EXTRA_PKG)?.let { p ->
                         // La notificación pudo quedar vieja: si ahora está protegida, no se toca
-                        if (GroupLock.needsForApps(listOf(p))) Repo.say("${Repo.labelOf(p)} está protegida: abrila desde Q'App")
+                        if (GroupLock.needsForApps(listOf(p))) Repo.say("${Repo.labelOf(p)} está protegida: abrila desde Q'app")
                         else Repo.toggle(p, Origin.NOTIFICATION)
                     }
                     Notifier.ACTION_REQUARANTINE -> {

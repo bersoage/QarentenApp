@@ -164,12 +164,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!f.exists()) { _updateStep.value = UpdateStep.Idle; downloadUpdate(beta); return }
         _updateStep.value = UpdateStep.Installing
         viewModelScope.launch {
-            // Con root o Shizuku: sin el instalador. Si sale bien, Android cierra Q'App y la reemplaza.
+            // Con root o Shizuku: sin el instalador. Si sale bien, Android cierra Q'app y la reemplaza.
             val m = Repo.ensureMode()
             if (m != Mode.NONE && Updater.installSilently(m, f)) return@launch
             _updateStep.value = UpdateStep.Ready
             if (!Updater.canInstall(ctx)) {
-                Repo.say("Permití que Q'App instale apps y tocá «Instalar» de nuevo")
+                Repo.say("Permití que Q'app instale apps y tocá «Instalar» de nuevo")
                 Updater.openInstallPermission(ctx)
                 return@launch
             }
@@ -359,7 +359,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun importBackup(uri: Uri) = viewModelScope.launch {
         val c = withContext(Dispatchers.IO) { Repo.store.importFrom(uri) }
-        if (c == null) Repo.say("Ese archivo no es un backup de QarentenApp") else _pendingImport.value = c
+        if (c == null) Repo.say("Ese archivo no es un backup de QuarentenApp") else _pendingImport.value = c
     }
 
     fun confirmImport(refreeze: Boolean) {
@@ -405,7 +405,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val s = Repo.config.value
         val lines = synchronized(Repo.log) { Repo.log.toList() }
         return buildString {
-            appendLine("QarentenApp ${app.qarentenapp.BuildConfig.VERSION_NAME}")
+            appendLine("QuarentenApp ${app.qarentenapp.BuildConfig.VERSION_NAME}")
             appendLine("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
             appendLine("Equipo: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
             appendLine("Modo: ${Repo.mode.value} (preferencia ${s.settings.modePref})")

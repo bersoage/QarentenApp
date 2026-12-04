@@ -12,7 +12,7 @@ import app.qarentenapp.ui.PopupActivity
 
 /**
  * Accesos directos en la pantalla de inicio.
- * Se crean desde Q'App (fijar) o desde la lista "Accesos directos" del launcher y de otras apps.
+ * Se crean desde Q'app (fijar) o desde la lista "Accesos directos" del launcher y de otras apps.
  */
 object Shortcuts {
 
@@ -74,7 +74,7 @@ object Shortcuts {
             .setIntent(popup(context, PopupActivity.MODE_QUICK))
             .build()
 
-    // ---------- Fijar desde Q'App ----------
+    // ---------- Fijar desde Q'app ----------
 
     fun pinGroup(context: Context, g: Group) = ShortcutManagerCompat.requestPinShortcut(context, groupInfo(context, g), null)
     fun pinApp(context: Context, pkg: String) = ShortcutManagerCompat.requestPinShortcut(context, appInfo(context, pkg), null)
@@ -84,7 +84,7 @@ object Shortcuts {
     fun result(context: Context, info: ShortcutInfoCompat): Intent =
         ShortcutManagerCompat.createShortcutResultIntent(context, info)
 
-    /** Accesos al mantener presionado el ícono de Q'App. */
+    /** Accesos al mantener presionado el ícono de Q'app. */
     fun updateDynamic(context: Context) {
         runCatching {
             val list = mutableListOf(drawerInfo(context, "dyn_drawer"), quickInfo(context, "dyn_quick"))

@@ -37,7 +37,7 @@ object Updater {
                 c.connectTimeout = 10_000
                 c.readTimeout = 10_000
                 c.setRequestProperty("Accept", "application/vnd.github+json")
-                c.setRequestProperty("User-Agent", "QarentenApp")
+                c.setRequestProperty("User-Agent", "QuarentenApp")
                 if (c.responseCode != 200) return@runCatching null
                 val text = c.inputStream.bufferedReader().use { it.readText() }
                 val tag = Json.parseToJsonElement(text).jsonObject["tag_name"]?.jsonPrimitive?.content ?: return@runCatching null
@@ -84,7 +84,7 @@ object Updater {
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
             c.instanceFollowRedirects = true
-            c.setRequestProperty("User-Agent", "QarentenApp")
+            c.setRequestProperty("User-Agent", "QuarentenApp")
             try {
                 if (c.responseCode != 200) return@runCatching null
                 val total = c.contentLengthLong
@@ -115,7 +115,7 @@ object Updater {
 
     /**
      * Instala sin preguntar con root o Shizuku (`pm install -r`, el APK entra por la entrada estándar).
-     * Si sale bien, Android cierra Q'App y la reemplaza. Devuelve false si no se pudo.
+     * Si sale bien, Android cierra Q'app y la reemplaza. Devuelve false si no se pudo.
      */
     suspend fun installSilently(mode: Mode, apk: File): Boolean {
         if (mode == Mode.NONE) return false
@@ -123,11 +123,11 @@ object Updater {
         return r.ok && r.output.contains("Success")
     }
 
-    /** ¿Android ya deja que Q'App instale apps? (permiso «instalar apps desconocidas»). */
+    /** ¿Android ya deja que Q'app instale apps? (permiso «instalar apps desconocidas»). */
     fun canInstall(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
 
-    /** Abre el ajuste de Android para permitir que Q'App instale apps. */
+    /** Abre el ajuste de Android para permitir que Q'app instale apps. */
     fun openInstallPermission(ctx: Context) {
         runCatching {
             ctx.startActivity(

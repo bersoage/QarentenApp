@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -88,7 +91,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
 
     Col {
         TopAppBar(
-            title = { Text(g.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = {},
             navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
             actions = {
                 IconButton(onClick = pick) { Icon(Icons.Outlined.PlaylistAdd, "Elegir apps") }
@@ -100,48 +103,63 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
             },
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-            // Encabezado: ícono con carámbanos y estado
+            // Encabezado: ícono, nombre y estado
             item {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     GroupTile(g, allFrozen, 64.dp)
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            if (installed.isEmpty()) "Sin apps instaladas" else "$frozenCount de ${installed.size} congeladas",
-                            fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            "${installed.size - frozenCount} activas" + (if (pending.isNotEmpty()) " · ${pending.size} pendientes" else "") +
-                                when (g.lockMode) { 1 -> " · 🔒 protegido"; 2 -> " · 🔒 «todas» protegido"; else -> "" },
-                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Text(g.name, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Spacer(Modifier.height(6.dp))
+                        if (installed.isEmpty()) {
+                            Text("Sin apps instaladas", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                            androidx.compose.foundation.layout.FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (frozenCount > 0) StateCount(true, frozenCount)
+                                if (installed.size > frozenCount) StateCount(false, installed.size - frozenCount)
+                            }
+                        }
+                        val extra = listOfNotNull(
+                            if (pending.isNotEmpty()) "${pending.size} pendientes" else null,
+                            when (g.lockMode) { 1 -> "🔒 protegido"; 2 -> "🔒 «todas» protegido"; else -> null },
+                        ).joinToString(" · ")
+                        if (extra.isNotEmpty()) Text(extra, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
-            // Congelar todas (azul) / Descongelar todas (rojo)
+            // Congelar todas (azul hielo) / Descongelar todas (borde con llama ámbar)
             item {
+                val qc = q
+                val canFreeze = installed.any { !it.frozen && !it.protected }
+                val canThaw = installed.any { it.frozen }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { vm.setGroupFrozen(g, true) },
-                        enabled = installed.any { !it.frozen && !it.protected },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2F5E8E), contentColor = Color.White),
+                        enabled = canFreeze,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = qc.iceAction, contentColor = qc.onIceAction),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Glyph("\ueb3b", 18.dp, Color.White, outlined = true)
+                        Glyph(GLYPH_SNOW, 18.dp, if (canFreeze) qc.onIceAction else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text("Congelar todas", fontSize = 14.sp, maxLines = 1)
+                        Text("Congelar todas", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                     }
-                    Button(
+                    androidx.compose.material3.OutlinedButton(
                         onClick = { vm.setGroupFrozen(g, false) },
-                        enabled = installed.any { it.frozen },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3261E), contentColor = Color.White),
+                        enabled = canThaw,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, qc.border),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Glyph("\uef55", 18.dp, Color.White, outlined = true)
+                        Glyph(GLYPH_FLAME, 18.dp, if (canThaw) qc.flame else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text("Descongelar todas", fontSize = 14.sp, maxLines = 1)
+                        Text("Descongelar todas", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -189,7 +207,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
 
             item {
                 Text(
-                    "Tocá una app para abrirla · Tocá ❄️ o 🔥 para congelarla o descongelarla · Mantené presionado para más opciones",
+                    "Tocá una app para abrirla · Tocá «Congelada» o «Descongelada» para cambiarla · Mantené presionado para más opciones",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp),
                 )
@@ -242,7 +260,7 @@ private fun AppTile(
     }
 }
 
-/** Fila de app: tocar la abre, ❄️/🔥 la congela o descongela, mantener presionado muestra opciones. */
+/** Fila de app: tocar la abre, la etiqueta de estado la congela o descongela, mantener presionado muestra opciones. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppRow(
@@ -263,26 +281,24 @@ private fun AppRow(
                     .combinedClickable(enabled = true, onClick = { if (e.hasLauncher) onOpen() }, onLongClick = { open = true })
                     .padding(start = 16.dp, top = 10.dp, bottom = 10.dp),
             ) {
-                AppIcon(vm, e.pkg, 46.dp, frozen = e.frozen, badge = false)
-                Spacer(Modifier.width(14.dp))
+                AppIcon(vm, e.pkg, 40.dp, frozen = false, badge = false)
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text((if (system) "⚠️ " else "") + e.label, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        when {
-                            e.protected -> "Protegida"
-                            system && e.frozen -> "Congelada · app del sistema"
-                            system -> "Activa · app del sistema, cuidado"
-                            e.frozen -> "Congelada"
-                            else -> "Activa"
-                        } + (groupsText(others)?.let { " · $it" } ?: ""),
-                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Text((if (system) "⚠️ " else "") + e.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val extra = listOfNotNull(
+                        when { e.protected -> "Protegida"; system -> "App del sistema, cuidado"; else -> null },
+                        groupsText(others),
+                    ).joinToString(" · ")
+                    if (extra.isNotEmpty()) Text(extra, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                 }
             }
-            TextButton(onClick = onToggle, enabled = !e.protected, modifier = Modifier.padding(end = 6.dp).size(60.dp)) {
-                if (e.protected) Icon(Icons.Outlined.Lock, "Protegida", tint = MaterialTheme.colorScheme.outline)
-                else Text(if (e.frozen) "❄️" else "🔥", fontSize = 28.sp)
-            }
+            // La etiqueta de estado es también el botón para cambiarlo
+            if (e.protected) Icon(Icons.Outlined.Lock, "Protegida", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(end = 18.dp))
+            else Box(
+                Modifier.heightIn(min = 48.dp).clickable(onClickLabel = if (e.frozen) "Descongelar ${e.label}" else "Congelar ${e.label}", onClick = onToggle)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) { StatePill(e.frozen, if (e.frozen) "Congelada" else "Descongelada") }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             menu.forEach { (text, action) -> DropdownMenuItem(text = { Text(text) }, onClick = { open = false; action() }) }

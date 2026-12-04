@@ -279,7 +279,7 @@ object Repo {
     }
 
     /**
-     * Apps que deberían estar en cuarentena pero están activas sin que Q'App las haya activado
+     * Apps que deberían estar en cuarentena pero están activas sin que Q'app las haya activado
      * (después de un reseteo, una restauración o una actualización).
      */
     fun requarantineCandidates(): List<String> {
@@ -331,10 +331,12 @@ object Repo {
 
 /** Pone al día una configuración vieja. Solo cambia lo que venía de fábrica. */
 internal fun app.qarentenapp.data.Config.migrated(): app.qarentenapp.data.Config {
-    if (version >= 3) return this
-    val s = settings
-    return copy(
-        version = 3,
-        settings = if (s.darkStyle == "NAVY") s.copy(darkStyle = "GLASS") else s,
-    )
+    if (version >= 4) return this
+    var s = settings
+    // Azul noche (de fábrica hasta la beta 23) y vidrio ciruela (beta 24) pasan a oscuro pastel
+    if (s.darkStyle == "NAVY" || s.darkStyle == "GLASS") s = s.copy(darkStyle = "PASTEL_DARK")
+    if (s.background == "GLASS") s = s.copy(background = "PASTEL_DARK")
+    // El azul hielo de fábrica pasa a lavanda
+    if (s.accent == 0) s = s.copy(accent = 8)
+    return copy(version = 4, settings = s)
 }

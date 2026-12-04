@@ -24,11 +24,11 @@ open class QWidgetProvider : AppWidgetProvider() {
     }
 }
 
-/** «Q'App · App»: congela o descongela una app (o la abre, con lanzamiento directo). */
+/** «Q'app · App»: congela o descongela una app (o la abre, con lanzamiento directo). */
 class AppWidget : QWidgetProvider()
-/** «Q'App · Grupo»: congela o descongela el grupo entero de un toque. */
+/** «Q'app · Grupo»: congela o descongela el grupo entero de un toque. */
 class GroupWidget : QWidgetProvider()
-/** «Q'App · Ventana de grupo»: abre la ventana flotante del grupo, como el acceso directo. */
+/** «Q'app · Ventana de grupo»: abre la ventana flotante del grupo, como el acceso directo. */
 class GroupWindowWidget : QWidgetProvider()
 
 object Widgets {
@@ -59,7 +59,7 @@ object Widgets {
         val conf = Repo.config.value.widgets[id.toString()]
         val rv = RemoteViews(context.packageName, R.layout.widget_small)
         if (conf == null) {
-            rv.setImageViewResource(R.id.w_icon, R.drawable.logo_candado)
+            rv.setImageViewResource(R.id.w_icon, R.drawable.marca_q)
             rv.setTextViewText(R.id.w_label, "Configurar")
             rv.setViewVisibility(R.id.w_status, View.GONE)
             manager.updateAppWidget(id, rv)
@@ -83,7 +83,7 @@ object Widgets {
                 Triple(Repo.labelOf(conf.target), f, b)
             }
         }
-        if (bitmap != null) rv.setImageViewBitmap(R.id.w_icon, bitmap) else rv.setImageViewResource(R.id.w_icon, R.drawable.logo_candado)
+        if (bitmap != null) rv.setImageViewBitmap(R.id.w_icon, bitmap) else rv.setImageViewResource(R.id.w_icon, R.drawable.marca_q)
         rv.setTextViewText(R.id.w_label, label)
         rv.setViewVisibility(R.id.w_label, if (conf.hideCaption) View.GONE else View.VISIBLE)
         // El estado va dibujado en la imagen; el widget no tiene fondo propio (como un ícono del launcher)

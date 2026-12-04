@@ -57,15 +57,15 @@ object Biometrics {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onOk()
             override fun onAuthenticationError(code: Int, msg: CharSequence) = onCancel()
         }
-        val b = BiometricPrompt.PromptInfo.Builder().setTitle(title).setSubtitle("Q'App")
+        val b = BiometricPrompt.PromptInfo.Builder().setTitle(title).setSubtitle("Q'app")
         if (device) b.setAllowedAuthenticators(DEVICE) else b.setAllowedAuthenticators(BIO).setNegativeButtonText("Cancelar")
         BiometricPrompt(a, ContextCompat.getMainExecutor(a), cb).authenticate(b.build())
     }
 }
 
 /**
- * Pide huella, bloqueo del celular (patrón/PIN) o contraseña de Q'App según el método y, si sale bien, ejecuta el pedido.
- * Si el celular no tiene nada configurado se cae a la contraseña de Q'App; sin contraseña tampoco hay con qué proteger y deja pasar.
+ * Pide huella, bloqueo del celular (patrón/PIN) o contraseña de Q'app según el método y, si sale bien, ejecuta el pedido.
+ * Si el celular no tiene nada configurado se cae a la contraseña de Q'app; sin contraseña tampoco hay con qué proteger y deja pasar.
  */
 @Composable
 fun AuthGate(state: AuthState) {

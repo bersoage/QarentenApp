@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
  * Accesos directos clásicos de Android (ACTION_CREATE_SHORTCUT).
  * Aparecen en la lista "Accesos directos" del launcher y los pueden usar otras apps
  * (launchers, Tasker, automatizaciones). Hay tres entradas, una por tipo:
- *  - Grupo de Q'App, App de Q'App, Cajón de cuarentena.
+ *  - Grupo de Q'app, App de Q'app, Cajón de cuarentena.
  */
 open class CreateShortcutActivity : ComponentActivity() {
 
@@ -88,7 +88,7 @@ open class CreateShortcutActivity : ComponentActivity() {
                     Switch(checked = toggle, onCheckedChange = { toggle = it })
                 }
                 if (config.groups.isEmpty()) Text(
-                    "Todavía no tenés grupos. Creá uno en Q'App.", modifier = Modifier.padding(20.dp),
+                    "Todavía no tenés grupos. Creá uno en Q'app.", modifier = Modifier.padding(20.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 LazyColumn {

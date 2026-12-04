@@ -47,13 +47,13 @@ fun LockScreen(onUnlock: (String) -> Boolean) {
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxSize().background(Navy).padding(32.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Image(painterResource(R.drawable.logo_candado), null, Modifier.height(140.dp))
+        Image(painterResource(R.drawable.marca_q), null, Modifier.height(140.dp))
         Spacer(Modifier.height(24.dp))
-        Text("Ingresá la contraseña para desbloquear", color = Color.White, fontSize = 16.sp)
+        Text("Ingresá la contraseña para desbloquear", color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             value = text, onValueChange = { text = it; error = false },
@@ -62,10 +62,6 @@ fun LockScreen(onUnlock: (String) -> Boolean) {
             keyboardActions = KeyboardActions(onDone = { error = !onUnlock(text) }),
             isError = error,
             supportingText = { if (error) Text("Contraseña incorrecta") },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                focusedBorderColor = Ice, unfocusedBorderColor = Color(0xFF7F95C2), cursorColor = Ice,
-            ),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(12.dp))
@@ -144,17 +140,17 @@ fun SetPasswordDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
 @Composable
 fun DeviceLockScreen(onUnlocked: () -> Unit) {
     val state = remember { AuthState() }
-    fun ask() = state.ask("Desbloquear Q'App", onOk = onUnlocked)
+    fun ask() = state.ask("Desbloquear Q'app", onOk = onUnlocked)
     androidx.compose.runtime.LaunchedEffect(Unit) { ask() }
     AuthGate(state)
     Column(
-        Modifier.fillMaxSize().background(Navy).padding(32.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Image(painterResource(R.drawable.logo_candado), null, Modifier.height(140.dp))
+        Image(painterResource(R.drawable.marca_q), null, Modifier.height(140.dp))
         Spacer(Modifier.height(24.dp))
-        Text("Q'App está bloqueada", color = Color.White, fontSize = 16.sp)
+        Text("Q'app está bloqueada", color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
         Spacer(Modifier.height(16.dp))
         Button(onClick = { ask() }) { Text("Desbloquear") }
     }
