@@ -1,5 +1,4 @@
-<p align="center"><img src="docs/logo-candado.png" height="130" alt="Q'App"></p>
-<p align="center"><img src="docs/logo-texto.png" height="60" alt="QarentenApp"></p>
+<p align="center"><img src="docs/marca.png" height="90" alt="QuarentenApp"></p>
 
 # QarentenApp (Q'App)
 
@@ -19,10 +18,12 @@ Cada versión también queda con su número en [Releases](https://github.com/ber
 
 ## 🆕 Novedades
 
-### 🧊 Grupos con carámbanos
-Cada grupo tiene nombre, ícono (más de 100 para elegir) y color. El ícono se ve con carámbanos de hielo cuando el grupo está congelado. Mostrá y ocultá un grupo entero con un solo interruptor, o app por app. También podés **auto-agrupar** tus apps, sin internet, con confirmación.
+### 🧊 Grupos pastel, con copito
+Todo en un vistazo: **Grupos**, **Todas las apps** y **Auto agrupar** en fila arriba, y el estado del motor (root o Shizuku) al lado del nombre. Tema pastel lavanda, **claro u oscuro**. Cada grupo tiene nombre, ícono (más de 100 para elegir) y color, con relieve; cuando está congelado lleva un **copito** ❄️. Mostrá y ocultá un grupo entero con un solo interruptor, o app por app. También podés **auto-agrupar** tus apps, sin internet, con confirmación.
 
 ![Grupos, tema claro y oscuro](docs/grupos.png)
+
+![Íconos de grupo: libres y congelados, con copito](docs/iconos.png)
 
 ### 🪟 Ventana flotante del grupo
 Tocá el acceso directo o el widget de un grupo y se abre una ventana con **❄️ Congelar todas** y **🔥 Descongelar todas**, y cada app con su estado. Sin entrar a la app.
@@ -34,10 +35,6 @@ Se adaptan a cualquier launcher, también a los de 6 columnas.
 - **Q'App · App:** congela o descongela una app. Activa se ve con el **candado abierto**; congelada, en gris con **escarcha** y un copo ❄️. Así no se confunde con el lanzador de la app.
 - **Q'App · Grupo:** congela o descongela el grupo entero de un toque.
 - **Q'App · Ventana de grupo:** abre la ventana flotante.
-
-![Widget de app: activa y congelada](docs/widget-app.png)
-
-![Widgets de grupo y ventana](docs/widgets-grupo.png)
 
 ### 🔒 Protección por grupo, con huella o el bloqueo del celular
 Elegís qué grupos quedan protegidos y cómo se desbloquean:
@@ -55,7 +52,8 @@ Usuario, Desagrupadas, Congeladas, Activas y Sistema (en rojo, con advertencia).
 ![Filtros y búsqueda](docs/filtros-busqueda.png)
 
 ### 🎨 Y también
-- Fondos claro, azul noche, gris, negro OLED o automático, con 8 colores de acento.
+- Tema pastel claro u oscuro, o según el sistema.
+- **Se actualiza desde la app:** avisa cuando hay una beta nueva, la baja y la instala sin pasar por el navegador.
 - Notificación de apps activas con **❄️ Congelar** y **🔥 Descongelar**, en grilla o lista.
 - Volver a congelar al reiniciar las apps que descongelaste en la sesión.
 - Backup y restauración de tu configuración, para después de un formateo.
