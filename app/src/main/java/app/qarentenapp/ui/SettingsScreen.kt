@@ -310,19 +310,12 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
 
-        // ---------- ☕ Invitame un cafecito (2026-12-09): solo acá, sin avisos ni recordatorios (REGLAS.md, regla 6) ----------
-        Section("☕ Invitame un cafecito")
+        // ---------- Apoyo (2026-12-10, mismo texto que FlareBelt beta 117): solo acá, sin avisos ni recordatorios (REGLAS.md, regla 6) ----------
+        Section(Apoyo.title("Q’app"))
         Column(Modifier.padding(horizontal = 24.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Q’app es gratis y sin publicidad. Si te sirve, podés invitarme un café.")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("Cafecito" to "https://cafecito.app/bersoage", "PayPal" to "https://paypal.me/bersoage").forEach { (name, url) ->
-                    OutlinedButton(onClick = {
-                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }) { Text(name) }
-                }
-            }
-            Text("Cafecito: Argentina, con Mercado Pago · PayPal: resto del mundo, con tarjeta",
-                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Apoyo.text("Q’app"))
+            ApoyoButtons()
+            Text(Apoyo.where, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
     }
