@@ -2,128 +2,132 @@
 
 # QarentenApp (Q'App)
 
-**Congelá las apps que no usás y activalas cuando las necesitás: por grupos, con widgets, accesos directos, notificación y protección con huella.**
+**English** · [Español](README.es.md)
 
-Inspirada en la antigua y descontinuada aplicación llamada App Quarantine Pro. Funciona con **root** o con **[Shizuku](https://shizuku.rikka.app/)** (sin root).
+**Freeze the apps you don't use and wake them up when you need them: by groups, with widgets, shortcuts, a notification and fingerprint protection.**
 
-> Creado por **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
+Inspired by the old, discontinued App Quarantine Pro. Works with **root** or with **[Shizuku](https://shizuku.rikka.app/)** (no root).
 
-## ⬇️ Descargar
+> Made by **@Sr.BernS - Bernardo Soage - Corrientes, Argentina**
 
-Último APK, siempre actualizado:
+## ⬇️ Download
+
+Latest APK, always up to date:
 
 **[QarentenApp.apk](https://github.com/bersoage/QarentenApp/releases/latest/download/QarentenApp.apk)**
 
-Cada versión también queda con su número en [Releases](https://github.com/bersoage/QarentenApp/releases) (`QarentenApp-beta-N.apk`).
+Every version is also kept with its number in [Releases](https://github.com/bersoage/QarentenApp/releases) (`QarentenApp-beta-N.apk`).
 
-## 🆕 Novedades
+> The app is in Spanish for now; English and 11 more languages are coming in the next beta.
 
-### 🧊 Grupos pastel, con copito
-Todo en un vistazo: **Grupos**, **Todas las apps** y **Auto agrupar** en fila arriba, y el estado del motor (root o Shizuku) al lado del nombre. Tema pastel lavanda, **claro u oscuro**. Cada grupo tiene nombre, ícono (más de 100 para elegir) y color, con relieve; cuando está congelado lleva un **copito** ❄️. Mostrá y ocultá un grupo entero con un solo interruptor, o app por app. También podés **auto-agrupar** tus apps, sin internet, con confirmación.
+## 🆕 What's new
 
-![Grupos, tema claro y oscuro](docs/grupos.png)
+### 🧊 Pastel groups, with a snowflake
+Everything at a glance: **Groups**, **All apps** and **Auto group** in a row at the top, and the engine status (root or Shizuku) next to the name. Lavender pastel theme, **light or dark**. Each group has a name, an icon (over 100 to choose from) and a color, with depth; when it's frozen it gets a **snowflake** ❄️. Freeze or wake a whole group with a single switch, or app by app. You can also **auto-group** your apps, offline, with confirmation.
 
-![Íconos de grupo: libres y congelados, con copito](docs/iconos.png)
+![Groups, light and dark theme](docs/grupos.png)
 
-### 🪟 Ventana flotante del grupo
-Tocá el acceso directo o el widget de un grupo y se abre una ventana con **❄️ Congelar todas** y **🔥 Descongelar todas**, y cada app con su estado. Sin entrar a la app.
+![Group icons: active and frozen, with a snowflake](docs/iconos.png)
 
-![Ventana flotante del grupo](docs/ventana-grupo.png)
+### 🪟 Floating group window
+Tap a group's shortcut or widget and a window opens with **❄️ Freeze all** and **🔥 Unfreeze all**, and each app with its state. Without opening the app.
 
-### 🧩 Tres widgets, y se distinguen
-Se adaptan a cualquier launcher, también a los de 6 columnas.
-- **Q'App · App:** congela o descongela una app. Activa se ve con el **candado abierto**; congelada, en gris con **escarcha** y un copo ❄️. Así no se confunde con el lanzador de la app.
-- **Q'App · Grupo:** congela o descongela el grupo entero de un toque.
-- **Q'App · Ventana de grupo:** abre la ventana flotante.
+![Floating group window](docs/ventana-grupo.png)
 
-### 🔒 Protección por grupo, con huella o el bloqueo del celular
-Elegís qué grupos quedan protegidos y cómo se desbloquean:
-- **Todo el grupo:** huella o bloqueo del celular (patrón, PIN) **una sola vez al entrar**. Adentro no vuelve a pedirse.
-- **Solo «todas»:** entrás libre y se pide autenticación en Congelar/Descongelar todas y en los toques de un paso.
-- Métodos: huella o bloqueo del celular, solo huella, o contraseña propia de Q'App. Cada grupo puede usar el suyo.
-- Rige también en widgets, accesos directos, ventana flotante y notificación. Los grupos libres quedan libres.
-- Opcional: bloquear la entrada a Q'App.
+### 🧩 Three widgets, easy to tell apart
+They fit any launcher, including 6-column ones.
+- **Q'App · App:** freezes or unfreezes one app. Active shows an **open padlock**; frozen, grey with **frost** and a snowflake ❄️. So it's never confused with the app's own launcher icon.
+- **Q'App · Group:** freezes or unfreezes the whole group with one tap.
+- **Q'App · Group window:** opens the floating window.
 
-![Protección por grupo](docs/proteccion.png)
+### 🔒 Per-group protection, with fingerprint or screen lock
+You choose which groups are protected and how they unlock:
+- **Whole group:** fingerprint or screen lock (pattern, PIN) **once when you enter**. It isn't asked again inside.
+- **Only «all»:** you enter freely, and authentication is required for Freeze/Unfreeze all and one-tap actions.
+- Methods: fingerprint or screen lock, fingerprint only, or Q'App's own password. Each group can use its own.
+- It also applies to widgets, shortcuts, the floating window and the notification. Unprotected groups stay free.
+- Optional: lock Q'App itself.
 
-### 🔎 Filtros que se combinan y búsqueda por grupo
-Usuario, Desagrupadas, Congeladas, Activas y Sistema (en rojo, con advertencia). Se prenden y apagan solos y se combinan. Cada app muestra sus grupos (`Congelada · Grupos: Shopping, Redes`) y el buscador encuentra por nombre de app **y por nombre de grupo**.
+![Per-group protection](docs/proteccion.png)
 
-![Filtros y búsqueda](docs/filtros-busqueda.png)
+### 🔎 Combinable filters and search by group
+User, Ungrouped, Frozen, Active and System (in red, with a warning). They toggle on and off and combine. Each app shows its groups (`Frozen · Groups: Shopping, Social`) and search finds apps by name **and by group name**.
 
-### 🎨 Y también
-- Tema pastel claro u oscuro, o según el sistema.
-- **Se actualiza desde la app:** avisa cuando hay una beta nueva, la baja y la instala sin pasar por el navegador.
-- Notificación de apps activas con **❄️ Congelar** y **🔥 Descongelar**, en grilla o lista.
-- Volver a congelar al reiniciar las apps que descongelaste en la sesión.
-- Backup y restauración de tu configuración, para después de un formateo.
+![Filters and search](docs/filtros-busqueda.png)
 
-## 🖐️ Mejor con GestuBernS
+### 🎨 And also
+- Pastel theme, light or dark, or follow system.
+- **Updates from inside the app:** tells you when there's a new beta, downloads it and installs it without going through the browser.
+- Active-apps notification with **❄️ Freeze** and **🔥 Unfreeze**, as a grid or a list.
+- Re-freeze on restart the apps you unfroze during the session.
+- Backup and restore of your setup, for after a factory reset.
 
-**Q'App congela** las apps que casi no usás: no gastan batería ni memoria, no escuchan el micrófono, no leen la pantalla. Nada de publicidad, ofertas ni mensajitos.
-**[GestuBernS](https://github.com/bersoage/GestuBernS) te las abre** en el momento justo: con un gesto, o desde su launchpad flotante, que funciona como un launcher a mano en cualquier pantalla.
+## 🖐️ Better with GestuBernS
 
-- 3 dedos ↑ → grupo **Bancos**
-- 3 dedos ← → grupo **Sociales**
-- 2 dedos ↘ → launchpad con todo, incluidos tus grupos de Q'App
+**Q'App freezes** the apps you barely use: they don't drain battery or memory, don't listen to the microphone, don't read the screen. No ads, offers or pings.
+**[GestuBernS](https://github.com/bersoage/GestuBernS) opens them** right when you need them: with a gesture, or from its floating launchpad, which works like a launcher at hand on any screen.
 
-**Tené 100 apps instaladas, pero ninguna molestando de fondo.** Todo limpio, fluido y ágil hasta que lo necesitás.
+- 3 fingers ↑ → **Banking** group
+- 3 fingers ← → **Social** group
+- 2 fingers ↘ → launchpad with everything, including your Q'App groups
 
-⬇️ **[Descargar GestuBernS](https://github.com/bersoage/GestuBernS/releases/latest)**
+**Have 100 apps installed, with none of them bothering you in the background.** Everything clean, smooth and fast until you need it.
 
-## Lo que conserva de App Quarantine Pro
+⬇️ **[Download GestuBernS](https://github.com/bersoage/GestuBernS/releases/latest)**
 
-**Congelar**
-- Con root o Shizuku (detección automática, o elegido a mano).
-- Apps de usuario, del sistema y servicios del sistema (con advertencias). Las esenciales están protegidas.
-- Reiniciar el launcher después de congelar (opcional).
+## What it keeps from App Quarantine Pro
+
+**Freezing**
+- With root or Shizuku (detected automatically, or chosen by hand).
+- User apps, system apps and system services (with warnings). Essential ones are protected.
+- Restart the launcher after freezing (optional).
 
 **Apps**
-- Lista con búsqueda y filtros por estado.
-- Filtro por permisos: internet, ubicación, mensajes, llamadas, servicios pagos, cuentas, etc.
-- Ficha de cada app: versión, instalación, última actualización, partición, grupos y permisos.
-- Favoritas.
+- List with search and state filters.
+- Filter by permissions: internet, location, messages, calls, paid services, accounts, etc.
+- Details for each app: version, install date, last update, partition, groups and permissions.
+- Favorites.
 
-**Accesos rápidos**
-- Widgets de grupo o de app, con lanzamiento directo, fondo negro, ocultar nombre y ocultar estado.
-- Accesos directos para abrir una app congelada (se descongela sola).
-- Cajón de cuarentena (ventana o pantalla completa) y menú rápido.
-- Mosaicos del panel rápido y accesos al mantener presionado el ícono.
+**Quick access**
+- Group or app widgets, with direct launch, black background, hide name and hide state.
+- Shortcuts to open a frozen app (it unfreezes on its own).
+- Quarantine drawer (window or full screen) and quick menu.
+- Quick Settings tiles and shortcuts when you long-press the icon.
 
-**Notificación y mantenimiento**
-- Notificación de apps activas: estilo automático, grilla (12) o lista (3). Permanente, un toque, solo activas.
-- Vigilar actualizaciones: avisa (o vuelve a congelar sola) si una app en cuarentena se activó.
-- Restaurar la cuarentena después de un reseteo.
-- Backup: exportar / importar, carpeta automática y backup de Android. Apps pendientes con opción de quitarlas.
-- Temas de íconos y reporte de error.
+**Notification and maintenance**
+- Active-apps notification: automatic style, grid (12) or list (3). Persistent, one tap, active only.
+- Watch for updates: alerts you (or re-freezes on its own) if a quarantined app was re-enabled.
+- Restore quarantine after a reset.
+- Backup: export / import, automatic folder and Android backup. Pending apps, with the option to remove them.
+- Icon themes and bug reports.
 
-*Las imágenes son ilustraciones del diseño.*
+*The images are design illustrations.*
 
-## Instalación
+## Installation
 
-1. Bajá el APK con el link de arriba, **desde Chrome** (el navegador integrado de algunas apps no instala APK).
-2. Instalalo y abrilo. Elegí **root** o **Shizuku**; con Shizuku, activá primero las Opciones de desarrollador y el servicio.
-3. Al abrir por primera vez, Q'App te ofrece armar los grupos automáticamente (opcional).
+1. Download the APK with the link above, **from Chrome** (the built-in browser of some apps can't install APKs).
+2. Install and open it. Choose **root** or **Shizuku**; with Shizuku, first enable Developer options and the service.
+3. On first launch, Q'App offers to set up your groups automatically (optional).
 
-> Aviso: en modo Shizuku hay que tener activadas las Opciones de desarrollador. Algunas apps bancarias se niegan a abrir con eso encendido.
+> Note: Shizuku mode needs Developer options turned on. Some banking apps refuse to open while that's on.
 
-## Estado
+## Status
 
-Versión beta, en desarrollo. Si algo no anda, abrí un *issue* contando el modelo del dispositivo y la versión de Android.
+Beta, under development. If something doesn't work, open an *issue* with your device model and Android version.
 
-## 💜 Ayuda a que Q'app siga creciendo
+## 💜 Help Q'app keep growing
 
-Q'app es gratuito y libre de publicidad. Tu apoyo nos ayuda a mantener el proyecto, incorporar mejoras y desarrollar nuevas funcionalidades.
+Q'app is free and ad-free. Your support helps us maintain the project, make improvements and build new features.
 
 <p>
   <a href="https://paypal.me/bersoage"><img src="docs/apoyo/paypal.svg" height="44" alt="PayPal"></a>&nbsp;
   <a href="https://cafecito.app/bersoage"><img src="docs/apoyo/cafecito.svg" height="44" alt="Cafecito"></a>
 </p>
 
-**PayPal:** desde cualquier país, con tarjeta o cuenta PayPal · **Cafecito:** desde Argentina, con Mercado Pago
+**PayPal:** from any country, with a card or PayPal account · **Cafecito:** from Argentina, with Mercado Pago
 
-## Créditos
+## Credits
 
-- Desarrollo y diseño: **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
-- Inspirada en la antigua y descontinuada aplicación llamada App Quarantine Pro.
-- [Shizuku](https://shizuku.rikka.app/) para el modo sin root.
+- Development and design: **@Sr.BernS - Bernardo Soage - Corrientes, Argentina**
+- Inspired by the old, discontinued App Quarantine Pro.
+- [Shizuku](https://shizuku.rikka.app/) for no-root mode.
