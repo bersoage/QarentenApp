@@ -18,7 +18,8 @@ Latest APK, always up to date:
 
 Every version is also kept with its number in [Releases](https://github.com/bersoage/QarentenApp/releases) (`QarentenApp-beta-N.apk`).
 
-> The app is in Spanish for now; English and 11 more languages are coming in the next beta.
+## 🌍 In 13 languages
+English, Español, Português (Brasil), 简体中文, 日本語, 한국어, Deutsch, Français, Italiano, Русский, Türkçe, Bahasa Indonesia and हिन्दी. It follows your phone's language, or pick one in **Settings › Language** — look for the translate icon (two speech bubbles, 文 and A), so you can find it even if the menus are in a language you can't read. Spotted a bad translation? Tap **Translation mistake?** in Settings, or [open an issue](https://github.com/bersoage/QarentenApp/issues).
 
 ## 🆕 What's new
 

@@ -18,6 +18,9 @@ Inspirada en la antigua y descontinuada aplicación llamada App Quarantine Pro. 
 
 Cada versión también queda con su número en [Releases](https://github.com/bersoage/QarentenApp/releases) (`QarentenApp-beta-N.apk`).
 
+## 🌍 En 13 idiomas
+English, Español, Português (Brasil), 简体中文, 日本語, 한국어, Deutsch, Français, Italiano, Русский, Türkçe, Bahasa Indonesia e हिन्दी. Sigue el idioma del teléfono, o elige uno en **Ajustes › Idioma**: busca el ícono de traducción (dos globos, 文 y A), así lo encuentras aunque los menús estén en un idioma que no entiendes. ¿Encontraste una traducción mala? Toca **¿Error de traducción?** en Ajustes, o [abre un issue](https://github.com/bersoage/QarentenApp/issues).
+
 ## 🆕 Novedades
 
 ### 🧊 Grupos pastel, con copito
