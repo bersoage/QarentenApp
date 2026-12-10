@@ -23,7 +23,7 @@ Every version is also kept with its number in [Releases](https://github.com/bers
 ## 🆕 What's new
 
 ### 🧊 Pastel groups, with a snowflake
-Everything at a glance: **Groups**, **All apps** and **Auto group** in a row at the top, and the engine status (root or Shizuku) next to the name. Lavender pastel theme, **light or dark**. Each group has a name, an icon (over 100 to choose from) and a color, with depth; when it's frozen it gets a **snowflake** ❄️. Freeze or wake a whole group with a single switch, or app by app. You can also **auto-group** your apps, offline, with confirmation.
+Everything at a glance: **Groups**, **All apps** and **Auto group** in a row at the top, and the engine status (root or Shizuku) next to the name. Lavender pastel theme, **light or dark**. Each group has a name, an icon (over 100 to choose from) and a color, with depth; when it's frozen it gets a **snowflake** ❄️. Show or hide a whole group with a single switch, or app by app. You can also **auto-group** your apps, offline, with confirmation.
 
 ![Groups, light and dark theme](docs/grupos.png)
 
