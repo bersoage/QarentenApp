@@ -113,6 +113,17 @@ Usuario, Desagrupadas, Congeladas, Activas y Sistema (en rojo, con advertencia).
 
 Versión beta, en desarrollo. Si algo no anda, abrí un *issue* contando el modelo del dispositivo y la versión de Android.
 
+## 💜 Ayuda a que Q'app siga creciendo
+
+Q'app es gratuito y libre de publicidad. Tu apoyo nos ayuda a mantener el proyecto, incorporar mejoras y desarrollar nuevas funcionalidades.
+
+<p>
+  <a href="https://paypal.me/bersoage"><img src="docs/apoyo/paypal.svg" height="44" alt="PayPal"></a>&nbsp;
+  <a href="https://cafecito.app/bersoage"><img src="docs/apoyo/cafecito.svg" height="44" alt="Cafecito"></a>
+</p>
+
+**PayPal:** desde cualquier país, con tarjeta o cuenta PayPal · **Cafecito:** desde Argentina, con Mercado Pago
+
 ## Créditos
 
 - Desarrollo y diseño: **@Sr.BernS - Bernardo Soage - Corrientes Argentina**
