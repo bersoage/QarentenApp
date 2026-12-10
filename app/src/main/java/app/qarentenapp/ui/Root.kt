@@ -1,5 +1,7 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.t
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -82,12 +84,12 @@ fun QRoot(vm: MainViewModel) {
     pendingImport?.let { imp ->
         AlertDialog(
             onDismissRequest = { vm.cancelImport() },
-            title = { Text("Restaurar backup") },
+            title = { Text(t(R.string.restore_backup)) },
             text = {
-                Text("Se van a reemplazar tus grupos, favoritas y ajustes por los del backup (${imp.groups.size} grupos).\n\n¿Querés además volver a congelar las ${imp.quarantined.size} apps que tenías en cuarentena?")
+                Text(t(R.string.restore_text, imp.groups.size, imp.quarantined.size))
             },
-            confirmButton = { TextButton(onClick = { vm.confirmImport(true) }) { Text("Restaurar y congelar") } },
-            dismissButton = { TextButton(onClick = { vm.confirmImport(false) }) { Text("Solo restaurar") } },
+            confirmButton = { TextButton(onClick = { vm.confirmImport(true) }) { Text(t(R.string.restore_and_freeze)) } },
+            dismissButton = { TextButton(onClick = { vm.confirmImport(false) }) { Text(t(R.string.restore_only)) } },
         )
     }
 
@@ -97,12 +99,12 @@ fun QRoot(vm: MainViewModel) {
         val names = requarantine.take(6).joinToString(", ") { vm.labelOf(it) } + if (requarantine.size > 6) "…" else ""
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Restaurar cuarentena") },
+            title = { Text(t(R.string.restore_quarantine)) },
             text = {
-                Text("Estas apps estaban en cuarentena y ahora están activas (por un reseteo del sistema o una actualización):\n\n$names\n\n¿Las volvés a poner en cuarentena?")
+                Text(t(R.string.restore_quarantine_text, names))
             },
-            confirmButton = { TextButton(onClick = { vm.confirmRequarantine(true) }) { Text("Sí, congelar") } },
-            dismissButton = { TextButton(onClick = { vm.confirmRequarantine(false) }) { Text("No, dejarlas activas") } },
+            confirmButton = { TextButton(onClick = { vm.confirmRequarantine(true) }) { Text(t(R.string.yes_freeze)) } },
+            dismissButton = { TextButton(onClick = { vm.confirmRequarantine(false) }) { Text(t(R.string.no_keep_active)) } },
         )
     }
 
@@ -133,7 +135,7 @@ fun QRoot(vm: MainViewModel) {
                     autoGroup = { nav.navigate("autogroup") })
             }
             composable("apps") {
-                Column { QTopBar("Todas las apps", onBack = { nav.popBackStack() }); AppsScreen(vm, openApp = { nav.navigate("app/$it") }) }
+                Column { QTopBar(t(R.string.all_apps), onBack = { nav.popBackStack() }); AppsScreen(vm, openApp = { nav.navigate("app/$it") }) }
             }
             composable("settings") { SettingsScreen(vm, back = { nav.popBackStack() }, about = { nav.navigate("about") }) }
             composable("about") { AboutScreen(vm, back = { nav.popBackStack() }) }
@@ -163,28 +165,28 @@ private fun UpdateBanner(beta: Int, step: MainViewModel.UpdateStep, vm: MainView
         Column {
             Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val title = when (step) {
-                    is MainViewModel.UpdateStep.Downloading -> if (step.percent >= 0) "Bajando beta $beta… ${step.percent} %" else "Bajando beta $beta…"
-                    MainViewModel.UpdateStep.Ready -> "Beta $beta lista para instalar"
-                    MainViewModel.UpdateStep.Installing -> "Instalando beta $beta…"
-                    MainViewModel.UpdateStep.Failed -> "No se pudo bajar la beta $beta"
-                    MainViewModel.UpdateStep.Idle -> "❄️ Hay beta $beta"
+                    is MainViewModel.UpdateStep.Downloading -> if (step.percent >= 0) t(R.string.downloading_beta_pct, beta, step.percent) else t(R.string.downloading_beta, beta)
+                    MainViewModel.UpdateStep.Ready -> t(R.string.beta_ready, beta)
+                    MainViewModel.UpdateStep.Installing -> t(R.string.installing_beta, beta)
+                    MainViewModel.UpdateStep.Failed -> t(R.string.beta_download_failed, beta)
+                    MainViewModel.UpdateStep.Idle -> t(R.string.beta_available, beta)
                 }
                 Text(title, fontWeight = FontWeight.SemiBold, color = cs.onPrimaryContainer, modifier = Modifier.weight(1f))
                 when (step) {
                     MainViewModel.UpdateStep.Idle -> {
-                        TextButton(onClick = { vm.openUpdateNotes(beta) }) { Text("Novedades") }
-                        TextButton(onClick = { vm.downloadUpdate(beta) }) { Text("Actualizar") }
+                        TextButton(onClick = { vm.openUpdateNotes(beta) }) { Text(t(R.string.whats_new)) }
+                        TextButton(onClick = { vm.downloadUpdate(beta) }) { Text(t(R.string.update)) }
                     }
-                    MainViewModel.UpdateStep.Ready -> TextButton(onClick = { vm.installUpdate(beta) }) { Text("Instalar") }
+                    MainViewModel.UpdateStep.Ready -> TextButton(onClick = { vm.installUpdate(beta) }) { Text(t(R.string.install)) }
                     MainViewModel.UpdateStep.Failed -> {
-                        TextButton(onClick = { vm.downloadUpdate(beta) }) { Text("Reintentar") }
+                        TextButton(onClick = { vm.downloadUpdate(beta) }) { Text(t(R.string.retry)) }
                         TextButton(onClick = { vm.openUpdateInChrome(beta) }) { Text("Chrome") }
                     }
                     else -> Spacer(Modifier.width(12.dp))
                 }
                 if (step !is MainViewModel.UpdateStep.Downloading && step != MainViewModel.UpdateStep.Installing) {
                     androidx.compose.material3.IconButton(onClick = { vm.dismissUpdate(beta) }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Cerrar aviso", tint = cs.onPrimaryContainer)
+                        Icon(Icons.Filled.Close, contentDescription = t(R.string.dismiss_notice), tint = cs.onPrimaryContainer)
                     }
                 }
             }
@@ -219,17 +221,17 @@ fun Splash() {
         BrandFull()
         Spacer(Modifier.height(24.dp))
         Text(
-            "Congelá lo que no usás.\nActivalo cuando lo necesitás.",
+            t(R.string.tagline),
             color = cs.onSurfaceVariant, fontSize = 16.sp, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(36.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(18.dp), color = cs.primary, strokeWidth = 2.5.dp)
             Spacer(Modifier.width(10.dp))
-            Text("Cargando tus apps…", color = cs.onSurfaceVariant, fontSize = 13.sp)
+            Text(t(R.string.loading_apps), color = cs.onSurfaceVariant, fontSize = 13.sp)
         }
         Spacer(Modifier.height(48.dp))
-        Text("por Bernardo Soage", color = cs.onSurfaceVariant, fontSize = 12.sp)
+        Text(t(R.string.by_author), color = cs.onSurfaceVariant, fontSize = 12.sp)
     }
 }
 
@@ -248,19 +250,19 @@ fun BrandMark() {
 fun WelcomeDialog(onHelp: () -> Unit, onSelf: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("¡Bienvenido a Q'app! ❄️") },
+        title = { Text(t(R.string.welcome_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Congelá las apps que no usás todo el tiempo. Una app congelada no consume batería ni datos, no te manda notificaciones y desaparece del cajón de aplicaciones hasta que la necesites.")
-                Text("Podés hacerlo de dos formas:", fontWeight = FontWeight.SemiBold)
-                Text("• App por app: congelás y descongelás cada una cuando quieras.")
-                Text("• Por grupos: armás grupos a tu gusto (Bancos, Juegos, Trabajo…) y congelás o activás todo el grupo de un toque, desde la app, un widget o un acceso directo.")
-                Text("¿Querés que te ayudemos a armar tus grupos?", fontWeight = FontWeight.SemiBold)
-                Text("Revisamos tus apps y te proponemos grupos por rubro. Vos elegís qué aceptar y no se congela nada sin tu permiso.",
+                Text(t(R.string.welcome_1))
+                Text(t(R.string.welcome_2), fontWeight = FontWeight.SemiBold)
+                Text(t(R.string.welcome_3))
+                Text(t(R.string.welcome_4))
+                Text(t(R.string.welcome_5), fontWeight = FontWeight.SemiBold)
+                Text(t(R.string.welcome_6),
                     fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = onHelp) { Text("✨ Sí, ayudame") } },
-        dismissButton = { TextButton(onClick = onSelf) { Text("Prefiero armarlos yo") } },
+        confirmButton = { TextButton(onClick = onHelp) { Text(t(R.string.welcome_yes)) } },
+        dismissButton = { TextButton(onClick = onSelf) { Text(t(R.string.welcome_no)) } },
     )
 }

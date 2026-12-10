@@ -1,5 +1,9 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -57,8 +61,9 @@ import app.qarentenapp.core.PermCategory
 import app.qarentenapp.core.Shortcuts
 import app.qarentenapp.data.AppEntry
 
-private enum class Filter(val label: String) {
-    USER("Usuario"), UNGROUPED("Desagrupadas"), FROZEN("Congeladas"), ACTIVE("Activas"), SYSTEM("Sistema")
+private enum class Filter(private val labelId: Int) {
+    USER(R.string.filter_user), UNGROUPED(R.string.filter_ungrouped), FROZEN(R.string.filter_frozen), ACTIVE(R.string.filter_active), SYSTEM(R.string.filter_system);
+    val label: String get() = t(labelId)
 }
 
 /** Minúsculas y sin tildes, para buscar sin importar cómo se escribió. */
@@ -73,7 +78,7 @@ fun groupNamesOf(groups: List<app.qarentenapp.data.Group>, pkg: String, except: 
 fun groupsText(names: List<String>): String? {
     if (names.isEmpty()) return null
     val shown = names.take(3).joinToString(", ")
-    return "Grupos: $shown" + if (names.size > 3) " +${names.size - 3}" else ""
+    return t(R.string.groups_list, shown) + if (names.size > 3) " +${names.size - 3}" else ""
 }
 
 @Composable
@@ -115,10 +120,10 @@ private fun rememberFiltered(vm: MainViewModel, query: String, filters: Set<Filt
 private fun summary(filters: Set<Filter>): String {
     val parts = mutableListOf<String>()
     val user = Filter.USER in filters; val system = Filter.SYSTEM in filters
-    parts += when { user && !system -> "Usuario"; system && !user -> "Sistema"; else -> "Usuario y sistema" }
+    parts += when { user && !system -> t(R.string.filter_user); system && !user -> t(R.string.filter_system); else -> t(R.string.user_and_system) }
     val frozen = Filter.FROZEN in filters; val active = Filter.ACTIVE in filters
-    if (frozen != active) parts += if (frozen) "congeladas" else "activas"
-    if (Filter.UNGROUPED in filters) parts += "sin grupo"
+    if (frozen != active) parts += if (frozen) t(R.string.summary_frozen) else t(R.string.summary_active)
+    if (Filter.UNGROUPED in filters) parts += t(R.string.summary_ungrouped)
     return parts.joinToString(" · ")
 }
 
@@ -137,11 +142,11 @@ private fun SearchAndFilters(
             OutlinedTextField(
                 value = query, onValueChange = onQuery, singleLine = true,
                 leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                placeholder = { Text("Buscar app") },
+                placeholder = { Text(t(R.string.search_app)) },
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onPerms) {
-                Icon(Icons.Outlined.FilterList, "Filtrar por permisos",
+                Icon(Icons.Outlined.FilterList, t(R.string.filter_by_perms),
                     tint = if (permCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -177,7 +182,7 @@ private fun SearchAndFilters(
             }
         }
         Text(
-            summary(filters) + (if (permCount > 0) " · $permCount ${if (permCount == 1) "permiso" else "permisos"}" else "") + " — $count",
+            summary(filters) + (if (permCount > 0) " · " + tp(R.plurals.perm_count, permCount, permCount) else "") + " — $count",
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -185,15 +190,15 @@ private fun SearchAndFilters(
         var dontShow by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { warn = false },
-            title = { Text("⚠️ Apps del sistema") },
+            title = { Text(t(R.string.system_apps_warn_title)) },
             text = {
                 Column {
-                    Text("Estas apps son parte de Android y del celular. Congelar la equivocada puede hacer que algo deje de funcionar: notificaciones, cámara, llamadas, el teclado o hasta el arranque del celular.")
-                    Text("Las esenciales están protegidas y no se pueden congelar, pero con el resto tené cuidado: congelá solo las que sepas para qué sirven.",
+                    Text(t(R.string.system_apps_warn1))
+                    Text(t(R.string.system_apps_warn2),
                         modifier = Modifier.padding(top = 8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp).clickable { dontShow = !dontShow }) {
                         Checkbox(checked = dontShow, onCheckedChange = { dontShow = it })
-                        Text("No volver a mostrar este aviso", fontSize = 14.sp)
+                        Text(t(R.string.dont_show_again), fontSize = 14.sp)
                     }
                 }
             },
@@ -202,9 +207,9 @@ private fun SearchAndFilters(
                     warn = false
                     if (dontShow) vm.updateSettings { it.copy(systemFilterWarned = true) }
                     onFilters(filters + Filter.SYSTEM)
-                }) { Text("Entiendo, mostrar") }
+                }) { Text(t(R.string.understood_show)) }
             },
-            dismissButton = { TextButton(onClick = { warn = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { warn = false }) { Text(t(R.string.cancel)) } },
         )
     }
 }
@@ -214,10 +219,10 @@ private fun PermsDialog(selected: Set<String>, onDismiss: () -> Unit, onApply: (
     var sel by remember { mutableStateOf(selected) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Filtrar por permisos") },
+        title = { Text(t(R.string.filter_by_perms)) },
         text = {
             LazyColumn {
-                item { Text("Mostrar solo las apps que usan:", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(t(R.string.show_only_apps_using), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 items(PermCategory.entries) { c ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -229,8 +234,8 @@ private fun PermsDialog(selected: Set<String>, onDismiss: () -> Unit, onApply: (
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onApply(sel) }) { Text("Aplicar") } },
-        dismissButton = { TextButton(onClick = { onApply(emptySet()) }) { Text("Quitar filtro") } },
+        confirmButton = { TextButton(onClick = { onApply(sel) }) { Text(t(R.string.apply)) } },
+        dismissButton = { TextButton(onClick = { onApply(emptySet()) }) { Text(t(R.string.remove_filter)) } },
     )
 }
 
@@ -263,25 +268,25 @@ fun AppsScreen(vm: MainViewModel, openApp: (String) -> Unit) {
                         AppIcon(vm, a.pkg, 44.dp, frozen = a.frozen)
                         Spacer(Modifier.width(14.dp))
                         AppLabel(a, config.settings.showPackageName, a.pkg in config.favorites, Modifier.weight(1f), groupNamesOf(config.groups, a.pkg))
-                        if (a.protected) Icon(Icons.Outlined.Lock, "Protegida", tint = MaterialTheme.colorScheme.outline)
+                        if (a.protected) Icon(Icons.Outlined.Lock, t(R.string.protected_), tint = MaterialTheme.colorScheme.outline)
                         else Switch(
                             checked = a.frozen, onCheckedChange = { vm.toggle(a.pkg) },
                             thumbContent = if (a.frozen) { { Icon(Icons.Filled.AcUnit, null, Modifier.padding(2.dp)) } } else null,
                         )
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Abrir") }, onClick = { menu = false; vm.launch(a.pkg) })
-                        DropdownMenuItem(text = { Text("Ficha de la app") }, onClick = { menu = false; openApp(a.pkg) })
+                        DropdownMenuItem(text = { Text(t(R.string.open)) }, onClick = { menu = false; vm.launch(a.pkg) })
+                        DropdownMenuItem(text = { Text(t(R.string.app_details)) }, onClick = { menu = false; openApp(a.pkg) })
                         DropdownMenuItem(
-                            text = { Text(if (a.pkg in config.favorites) "Quitar de favoritas" else "Agregar a favoritas") },
+                            text = { Text(if (a.pkg in config.favorites) t(R.string.fav_remove) else t(R.string.fav_add)) },
                             onClick = { menu = false; vm.toggleFavorite(a.pkg) })
                         if (Shortcuts.canPin(ctx) && a.hasLauncher) DropdownMenuItem(
-                            text = { Text("Acceso directo para abrirla") },
+                            text = { Text(t(R.string.shortcut_to_open)) },
                             onClick = { menu = false; Shortcuts.pinApp(ctx, a.pkg) })
                         config.groups.forEach { g ->
                             val inGroup = a.pkg in g.packages
                             DropdownMenuItem(
-                                text = { Text(if (inGroup) "Quitar de «${g.name}»" else "Agregar a «${g.name}»") },
+                                text = { Text(if (inGroup) t(R.string.remove_from_named, g.name) else t(R.string.add_to_named, g.name)) },
                                 onClick = {
                                     menu = false
                                     if (inGroup) vm.removeFromGroup(g.id, a.pkg) else vm.addToGroup(g.id, a.pkg)
@@ -301,13 +306,13 @@ fun AppLabel(a: AppEntry, showPkg: Boolean, favorite: Boolean, modifier: Modifie
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(a.label, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f, fill = false))
-            if (favorite) Icon(Icons.Filled.Star, "Favorita", tint = MaterialTheme.colorScheme.primary,
+            if (favorite) Icon(Icons.Filled.Star, t(R.string.favorite), tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 4.dp).size(14.dp))
         }
         val parts = buildList {
-            if (a.protected) add("Protegida")
-            else if (a.isSystem) add(if (a.hasLauncher) "⚠️ App del sistema · cuidado" else "⚠️ Servicio del sistema · cuidado")
-            if (a.frozen) add("Congelada") else if (groups.isNotEmpty() && !a.isSystem) add("Activa")
+            if (a.protected) add(t(R.string.protected_))
+            else if (a.isSystem) add(if (a.hasLauncher) t(R.string.system_app_careful) else t(R.string.system_service_careful))
+            if (a.frozen) add(t(R.string.frozen)) else if (groups.isNotEmpty() && !a.isSystem) add(t(R.string.active))
             groupsText(groups)?.let { add(it) }
             if (showPkg) add(a.pkg)
         }
@@ -334,10 +339,10 @@ fun PickAppsScreen(vm: MainViewModel, groupId: String, done: () -> Unit) {
 
     Column {
         TopAppBar(
-            title = { Text("Apps de «${g.name}»", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { IconButton(onClick = done) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Cancelar") } },
+            title = { Text(t(R.string.apps_of_named, g.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            navigationIcon = { IconButton(onClick = done) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.cancel)) } },
             actions = {
-                TextButton(onClick = { vm.setGroupApps(groupId, selected); done() }) { Text("Listo (${selected.size})") }
+                TextButton(onClick = { vm.setGroupApps(groupId, selected); done() }) { Text(t(R.string.done_n, selected.size)) }
             },
         )
         SearchAndFilters(vm, query, { query = it }, filters, { filters = it }, perms.size, count = list.size,

@@ -1,5 +1,9 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -109,13 +113,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val latest = Updater.latestBeta()
             _checkingUpdate.value = false
-            if (latest == null) { if (force) Repo.say("No se pudo consultar. Revisá la conexión."); return@launch }
+            if (latest == null) { if (force) Repo.say(t(R.string.check_failed)); return@launch }
             Repo.update(backup = false) {
                 it.copy(settings = it.settings.copy(lastUpdateCheck = now, availableBeta = latest,
                     // «Buscar ahora» vuelve a mostrar un aviso descartado
                     dismissedBeta = if (force) 0 else it.settings.dismissedBeta))
             }
-            if (force) Repo.say(if (latest > BuildConfig.BETA) "Hay una versión nueva: beta $latest" else "Ya tenés la última versión (beta ${BuildConfig.BETA})")
+            if (force) Repo.say(if (latest > BuildConfig.BETA) t(R.string.new_version, latest) else t(R.string.up_to_date, BuildConfig.BETA))
         }
     }
 
@@ -169,11 +173,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (m != Mode.NONE && Updater.installSilently(m, f)) return@launch
             _updateStep.value = UpdateStep.Ready
             if (!Updater.canInstall(ctx)) {
-                Repo.say("Permití que Q'app instale apps y tocá «Instalar» de nuevo")
+                Repo.say(t(R.string.allow_install))
                 Updater.openInstallPermission(ctx)
                 return@launch
             }
-            if (!Updater.openInstaller(ctx, f)) Repo.say("No se pudo abrir el instalador")
+            if (!Updater.openInstaller(ctx, f)) Repo.say(t(R.string.installer_failed))
         }
     }
 
@@ -232,14 +236,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun toggle(pkg: String, fromGroup: String? = null) {
         val e = Repo.appMap()[pkg] ?: return
         val go = { guarded(listOf(pkg), !e.frozen) }
-        if (fromGroup == null && GroupLock.needsForApps(listOf(pkg))) auth.ask("Desbloquear ${Repo.labelOf(pkg)}", GroupLock.methodForApps(listOf(pkg))) { go() } else go()
+        if (fromGroup == null && GroupLock.needsForApps(listOf(pkg))) auth.ask(t(R.string.unlock_plain, Repo.labelOf(pkg)), GroupLock.methodForApps(listOf(pkg))) { go() } else go()
     }
     fun setFrozen(pkgs: List<String>, frozen: Boolean) {
-        if (GroupLock.needsForApps(pkgs)) auth.ask("Desbloquear apps protegidas", GroupLock.methodForApps(pkgs)) { guarded(pkgs, frozen) } else guarded(pkgs, frozen)
+        if (GroupLock.needsForApps(pkgs)) auth.ask(t(R.string.unlock_protected), GroupLock.methodForApps(pkgs)) { guarded(pkgs, frozen) } else guarded(pkgs, frozen)
     }
     fun setGroupFrozen(g: Group, frozen: Boolean) {
         val cur = Repo.config.value.groups.firstOrNull { it.id == g.id } ?: g
-        if (GroupLock.needsForGroup(cur)) auth.ask("Desbloquear «${cur.name}»", GroupLock.methodOf(cur)) { GroupLock.grant(cur.id); guarded(cur.packages, frozen) }
+        if (GroupLock.needsForGroup(cur)) auth.ask(t(R.string.unlock_named, cur.name), GroupLock.methodOf(cur)) { GroupLock.grant(cur.id); guarded(cur.packages, frozen) }
         else guarded(cur.packages, frozen)
     }
     fun launch(pkg: String) = viewModelScope.launch { Repo.launch(pkg) }
@@ -303,7 +307,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             c.copy(groups = groups)
         }
-        Repo.say(if (list.size == 1) "Listo: 1 grupo armado" else "Listo: ${list.size} grupos armados")
+        Repo.say(tp(R.plurals.groups_created, list.size, list.size))
     }
 
     fun markWelcomeShown() = updateSettings { it.copy(welcomeShown = true) }
@@ -328,7 +332,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setPassword(password: String) {
         val salt = Security.newSalt()
         updateSettings { it.copy(passwordSalt = salt, passwordHash = Security.hash(password, salt), protectionEnabled = true) }
-        Repo.say("Contraseña guardada")
+        Repo.say(t(R.string.password_saved))
     }
 
     /** Apaga el bloqueo de la app; la contraseña queda guardada porque los grupos protegidos también la usan. */
@@ -338,7 +342,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setGroupPassword(password: String) {
         val salt = Security.newSalt()
         updateSettings { it.copy(passwordSalt = salt, passwordHash = Security.hash(password, salt)) }
-        Repo.say("Contraseña guardada")
+        Repo.say(t(R.string.password_saved))
     }
 
     /** Bloquear la app al abrirla (con el método general). */
@@ -354,12 +358,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun exportBackup(uri: Uri) = viewModelScope.launch {
         val now = System.currentTimeMillis()
         val ok = withContext(Dispatchers.IO) { Repo.store.exportTo(uri, Repo.store.toBackupText(Repo.config.value, now)) }
-        if (ok) { Repo.markBackup(now); Repo.say("Backup guardado") } else Repo.say("No se pudo guardar el backup")
+        if (ok) { Repo.markBackup(now); Repo.say(t(R.string.backup_saved)) } else Repo.say(t(R.string.backup_save_failed))
     }
 
     fun importBackup(uri: Uri) = viewModelScope.launch {
         val c = withContext(Dispatchers.IO) { Repo.store.importFrom(uri) }
-        if (c == null) Repo.say("Ese archivo no es un backup de QuarentenApp") else _pendingImport.value = c
+        if (c == null) Repo.say(t(R.string.not_a_backup)) else _pendingImport.value = c
     }
 
     fun confirmImport(refreeze: Boolean) {
@@ -384,7 +388,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             Repo.detectMode()
             if (refreeze) Repo.setFrozen(next.quarantined, true, silent = true)
             val pending = next.groups.flatMap { it.packages }.distinct().count { it !in Repo.appMap() }
-            Repo.say(if (pending > 0) "Backup restaurado · $pending apps pendientes de instalar" else "Backup restaurado")
+            Repo.say(if (pending > 0) t(R.string.backup_restored_pending, pending) else t(R.string.backup_restored))
         }
     }
 
@@ -411,7 +415,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             appendLine("Modo: ${Repo.mode.value} (preferencia ${s.settings.modePref})")
             appendLine("Grupos: ${s.groups.size} · En cuarentena: ${s.quarantined.size} · Activas: ${s.active.size}")
             appendLine()
-            appendLine("Últimos comandos:")
+            appendLine(t(R.string.last_commands))
             lines.forEach { appendLine(it) }
         }
     }

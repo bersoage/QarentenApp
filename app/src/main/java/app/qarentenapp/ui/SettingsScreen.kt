@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -70,6 +73,7 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
     var setPassword by rememberSaveable { mutableStateOf(false) }
     var setGroupPw by rememberSaveable { mutableStateOf(false) }
     var report by rememberSaveable { mutableStateOf(false) }
+    var langDialog by rememberSaveable { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) vm.exportBackup(uri)
@@ -82,7 +86,7 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
     }
 
     Column {
-    QTopBar("Ajustes", onBack = back)
+    QTopBar(t(R.string.settings), onBack = back)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
         // Tarjeta de marca: isologo completo con la onda
         Box(Modifier.padding(16.dp).fillMaxWidth().qCard(RoundedCornerShape(18.dp)).height(110.dp)) {
@@ -90,70 +94,84 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
             BrandFull(Modifier.align(Alignment.Center).padding(horizontal = 20.dp))
         }
 
+        // ---------- Idioma (2026-12-10) ----------
+        Section(t(R.string.language))
+        run {
+            val cur = app.qarentenapp.Lang.current()
+            val i = app.qarentenapp.Lang.CODES.indexOf(cur).coerceAtLeast(0)
+            Row(Modifier.fillMaxWidth().clickable { langDialog = true }.heightIn(min = 52.dp).padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_language), null, Modifier.size(28.dp))
+                Spacer(Modifier.width(16.dp))
+                Text(if (i == 0) t(R.string.language_system) else app.qarentenapp.Lang.NATIVE[i], Modifier.weight(1f))
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+            }
+        }
+
         // ---------- Modo ----------
-        Section("Cómo congela")
+        Section(t(R.string.how_it_freezes))
         val detecting by vm.detecting.collectAsState()
-        val status = if (detecting && mode != Mode.ROOT && mode != Mode.SHIZUKU) "Verificando root o Shizuku…" else when (mode) {
-            null -> "Verificando root o Shizuku…"
-            Mode.ROOT -> "Usando root"
-            Mode.SHIZUKU -> "Usando Shizuku"
-            Mode.NONE -> "Sin root ni Shizuku: no se puede congelar"
+        val status = if (detecting && mode != Mode.ROOT && mode != Mode.SHIZUKU) t(R.string.checking_root) else when (mode) {
+            null -> t(R.string.checking_root)
+            Mode.ROOT -> t(R.string.using_root)
+            Mode.SHIZUKU -> t(R.string.using_shizuku)
+            Mode.NONE -> t(R.string.no_engine_cant_freeze)
         }
         Text(status, color = if (mode == Mode.NONE && !detecting) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         ModePref.entries.forEach { p ->
             val label = when (p) {
-                ModePref.AUTO -> "Automático (root si hay, si no Shizuku)"
-                ModePref.ROOT -> "Solo root"
-                ModePref.SHIZUKU -> "Solo Shizuku"
+                ModePref.AUTO -> t(R.string.mode_auto)
+                ModePref.ROOT -> t(R.string.mode_root)
+                ModePref.SHIZUKU -> t(R.string.mode_shizuku)
             }
             Radio(label, s.modePref == p.name) { vm.updateSettings { it.copy(modePref = p.name) } }
         }
         if (mode == Mode.NONE && !detecting) {
-            Text("Shizuku no está activo.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(t(R.string.shizuku_off), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp))
             Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (Freezer.shizukuRunning()) {
-                    Button(onClick = { vm.requestShizuku() }) { Text("Dar permiso a Shizuku") }
+                    Button(onClick = { vm.requestShizuku() }) { Text(t(R.string.shizuku_grant)) }
                 } else {
                     Button(onClick = {
                         val i = ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
                             ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api"))
                         runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    }) { Text("Abrir Shizuku") }
+                    }) { Text(t(R.string.shizuku_open)) }
                 }
-                OutlinedButton(onClick = { vm.redetect() }) { Text("Reintentar") }
+                OutlinedButton(onClick = { vm.redetect() }) { Text(t(R.string.retry)) }
             }
         }
 
         // ---------- Backup ----------
-        Section("Backup de tu configuración")
+        Section(t(R.string.backup_title))
         Text(
-            if (s.lastBackupAt == 0L) "Todavía no hiciste ningún backup."
-            else "Último backup: " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(s.lastBackupAt)),
+            if (s.lastBackupAt == 0L) t(R.string.no_backup_yet)
+            else t(R.string.last_backup, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(s.lastBackupAt))),
             fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp),
         )
         Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
                 val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
                 exportLauncher.launch("qarentenapp-backup_$stamp.json")
-            }) { Text("Exportar") }
-            OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*")) }) { Text("Importar") }
+            }) { Text(t(R.string.export)) }
+            OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*")) }) { Text(t(R.string.import_)) }
         }
         ToggleRow(
-            "Backup automático en una carpeta",
-            if (s.autoBackupTree == null) "Elegí una carpeta (puede ser Google Drive). Se actualiza cada vez que cambiás algo."
-            else "Activo. Se guarda qarentenapp-backup.json en la carpeta elegida.",
+            t(R.string.auto_backup),
+            if (s.autoBackupTree == null) t(R.string.auto_backup_off)
+            else t(R.string.auto_backup_on),
             checked = s.autoBackupTree != null,
         ) { on -> if (on) treeLauncher.launch(null) else vm.setAutoBackupTree(null) }
-        Note("Además, Android guarda tu configuración en tu cuenta de Google y la devuelve sola si reinstalás la app.")
+        Note(t(R.string.android_backup))
         TextButton(onClick = { vm.removePending(null) }, modifier = Modifier.padding(horizontal = 12.dp)) {
-            Text("Quitar todas las apps pendientes de los grupos")
+            Text(t(R.string.remove_all_pending))
         }
 
         // ---------- Apariencia ----------
-        Section("Apariencia")
-        Text("Fondo", modifier = Modifier.padding(horizontal = 24.dp))
+        Section(t(R.string.appearance))
+        Text(t(R.string.background), modifier = Modifier.padding(horizontal = 24.dp))
         val bg = effectiveBackground(s)
         FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BackgroundNames
@@ -162,14 +180,14 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
                 }
         }
         if (bg == "AUTO") {
-            Text("De noche, usar:", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(t(R.string.at_night_use), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
             FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DarkStyleNames.forEach { (key, label) ->
                     FilterChip(selected = s.darkStyle == key, onClick = { vm.updateSettings { it.copy(darkStyle = key) } }, label = { Text(label) })
                 }
             }
         }
-        Text("Color de acento", modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp))
+        Text(t(R.string.accent_color), modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp))
         FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AccentOrder.forEach { i -> val (name, light, dark) = Accents[i]
                 androidx.compose.material3.Surface(
@@ -183,7 +201,7 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
         }
         Text(Accents[s.accent.coerceIn(0, Accents.lastIndex)].first, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 24.dp))
-        Text("Tema de íconos", modifier = Modifier.padding(horizontal = 24.dp))
+        Text(t(R.string.icon_theme), modifier = Modifier.padding(horizontal = 24.dp))
         FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconThemes.forEach { (key, label) ->
                 FilterChip(selected = s.iconTheme == key, onClick = { vm.updateSettings { it.copy(iconTheme = key) } }, label = { Text(label) })
@@ -191,108 +209,108 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
         }
 
         // ---------- Cajón de cuarentena ----------
-        Section("Cajón de cuarentena")
-        Note("Muestra tus apps congeladas para abrirlas de un toque (se descongelan solas). Se abre desde un acceso directo, el mosaico del panel rápido o manteniendo presionado el ícono de Q'app.")
-        ToggleRow("Pantalla completa", "Si está apagado, se abre como ventana flotante", s.drawerFullscreen) { on ->
+        Section(t(R.string.tile_drawer))
+        Note(t(R.string.drawer_desc))
+        ToggleRow(t(R.string.full_screen), t(R.string.full_screen_sub), s.drawerFullscreen) { on ->
             vm.updateSettings { it.copy(drawerFullscreen = on) }
         }
         if (Shortcuts.canPin(ctx)) Row(Modifier.padding(horizontal = 24.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { Shortcuts.pinDrawer(ctx) }) { Text("Acceso directo") }
+            OutlinedButton(onClick = { Shortcuts.pinDrawer(ctx) }) { Text(t(R.string.shortcut)) }
             OutlinedButton(onClick = {
                 ctx.startActivity(Intent(ctx, PopupActivity::class.java).putExtra(PopupActivity.EXTRA_MODE, PopupActivity.MODE_DRAWER))
-            }) { Text("Probar ahora") }
+            }) { Text(t(R.string.try_now)) }
         }
 
         // ---------- Notificación ----------
-        Section("Notificación")
-        ToggleRow("Activar notificación", "Muestra las apps que activaste, para volver a congelarlas de un toque", s.notifyActive) { on ->
+        Section(t(R.string.notification))
+        ToggleRow(t(R.string.enable_notification), t(R.string.notification_sub), s.notifyActive) { on ->
             vm.updateSettings { it.copy(notifyActive = on) }
         }
         if (s.notifyActive) {
-            Text("Estilo", modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
-            Radio("Automático (lista si son pocas, grilla si son muchas)", s.notifStyle == "AUTO") { vm.updateSettings { it.copy(notifStyle = "AUTO") } }
-            Radio("Grilla (hasta 12 íconos)", s.notifStyle == "GRID") { vm.updateSettings { it.copy(notifStyle = "GRID") } }
-            Radio("Lista (hasta 3 apps con detalle)", s.notifStyle == "LIST") { vm.updateSettings { it.copy(notifStyle = "LIST") } }
-            ToggleRow("Permanente", "No se puede descartar deslizando", s.notifOngoing) { on -> vm.updateSettings { it.copy(notifOngoing = on) } }
-            ToggleRow("Un toque (solo grilla)", "Tocar un ícono lo congela al instante, en vez de abrir la app", s.notifSingleClick) { on ->
+            Text(t(R.string.style), modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+            Radio(t(R.string.style_auto), s.notifStyle == "AUTO") { vm.updateSettings { it.copy(notifStyle = "AUTO") } }
+            Radio(t(R.string.style_grid), s.notifStyle == "GRID") { vm.updateSettings { it.copy(notifStyle = "GRID") } }
+            Radio(t(R.string.style_list), s.notifStyle == "LIST") { vm.updateSettings { it.copy(notifStyle = "LIST") } }
+            ToggleRow(t(R.string.persistent), t(R.string.persistent_sub), s.notifOngoing) { on -> vm.updateSettings { it.copy(notifOngoing = on) } }
+            ToggleRow(t(R.string.one_tap_grid), t(R.string.one_tap_grid_sub), s.notifSingleClick) { on ->
                 vm.updateSettings { it.copy(notifSingleClick = on) }
             }
-            ToggleRow("Solo apps activas", "Si está apagado, también muestra las últimas que congelaste para reabrirlas", s.notifActiveOnly) { on ->
+            ToggleRow(t(R.string.only_active), t(R.string.only_active_sub), s.notifActiveOnly) { on ->
                 vm.updateSettings { it.copy(notifActiveOnly = on) }
             }
         }
 
         // ---------- Widgets y accesos ----------
-        Section("Widgets y accesos directos")
-        Note("Widget: mantené presionada la pantalla de inicio → Widgets → Q'app. Podés elegir un grupo o una app y su apariencia.\n\nAcceso directo de grupo: mantené presionado un grupo → «Agregar a pantalla de inicio».\n\nPanel rápido: editá los mosaicos del panel y sumá «Cajón de cuarentena» y «Menú rápido».")
+        Section(t(R.string.widgets_shortcuts))
+        Note(t(R.string.widgets_help))
         Row(Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) {
             OutlinedButton(onClick = {
                 ctx.startActivity(Intent(ctx, PopupActivity::class.java).putExtra(PopupActivity.EXTRA_MODE, PopupActivity.MODE_QUICK))
-            }) { Text("Abrir menú rápido") }
+            }) { Text(t(R.string.open_quick_menu)) }
         }
 
         // ---------- Seguridad ----------
-        Section("Seguridad")
-        ToggleRow("Bloquear Q'app al abrirla", "Pide el método de «Protección de grupos» para abrir Q'app y para usar widgets y accesos directos", s.protectionEnabled) { on ->
+        Section(t(R.string.security))
+        ToggleRow(t(R.string.lock_app), t(R.string.lock_app_sub), s.protectionEnabled) { on ->
             if (on && Biometrics.effective(null) == "PASSWORD" && s.passwordHash == null) setPassword = true
             else vm.setProtection(on)
         }
 
         // ---------- Protección de grupos ----------
-        Section("Protección de grupos")
-        Note("Elegí en cada grupo (✏️ Editar) si queda protegido. Se autentica una sola vez al entrar; adentro no vuelve a pedirse.")
-        Text("Cómo desbloquear", modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+        Section(t(R.string.group_protection))
+        Note(t(R.string.group_protection_text))
+        Text(t(R.string.how_to_unlock), modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         val m = Biometrics.effective(null)
-        Radio("Huella o bloqueo del celular (patrón, PIN)", m == "DEVICE") { vm.updateSettings { it.copy(lockMethod = "DEVICE") } }
-        Radio("Solo huella", m == "BIOMETRIC") { vm.updateSettings { it.copy(lockMethod = "BIOMETRIC") } }
-        Radio("Contraseña de Q'app", m == "PASSWORD") { vm.updateSettings { it.copy(lockMethod = "PASSWORD") } }
-        Text("Cuánto dura el desbloqueo", modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
-        listOf(0 to "Hasta que salgas del grupo", 1 to "1 minuto", 5 to "5 minutos", 15 to "15 minutos").forEach { (m, l) ->
+        Radio(t(R.string.method_device), m == "DEVICE") { vm.updateSettings { it.copy(lockMethod = "DEVICE") } }
+        Radio(t(R.string.method_fingerprint), m == "BIOMETRIC") { vm.updateSettings { it.copy(lockMethod = "BIOMETRIC") } }
+        Radio(t(R.string.method_password), m == "PASSWORD") { vm.updateSettings { it.copy(lockMethod = "PASSWORD") } }
+        Text(t(R.string.unlock_duration), modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+        listOf(0 to t(R.string.until_leave), 1 to t(R.string.min_1), 5 to t(R.string.min_5), 15 to t(R.string.min_15)).forEach { (m, l) ->
             Radio(l, s.unlockMinutes == m) { vm.updateSettings { it.copy(unlockMinutes = m) } }
         }
         TextButton(onClick = { setGroupPw = true }, modifier = Modifier.padding(horizontal = 12.dp)) {
-            Text(if (s.passwordHash == null) "Crear contraseña de Q'app" else "Cambiar contraseña de Q'app")
+            Text(if (s.passwordHash == null) t(R.string.create_password) else t(R.string.change_password))
         }
 
         // ---------- Actualizaciones ----------
-        Section("Actualizaciones y arranque")
-        ToggleRow("Vigilar actualizaciones", "Avisa si una app en cuarentena se activó sola por una actualización o un reseteo", s.monitorUpdates) { on ->
+        Section(t(R.string.updates_boot))
+        ToggleRow(t(R.string.watch_updates), t(R.string.watch_updates_sub), s.monitorUpdates) { on ->
             vm.updateSettings { it.copy(monitorUpdates = on) }
         }
-        ToggleRow("Volver a congelar sola", "Pone de nuevo en cuarentena esas apps sin preguntar", s.autoRequarantine) { on ->
+        ToggleRow(t(R.string.auto_refreeze), t(R.string.auto_refreeze_sub), s.autoRequarantine) { on ->
             vm.updateSettings { it.copy(autoRequarantine = on) }
         }
-        ToggleRow("Volver a congelar al reiniciar", "Al prender el celular, vuelve a congelar las apps que descongelaste desde Q'app. Con Shizuku, lo hace apenas Shizuku esté activo.", s.refreezeOnBoot) { on ->
+        ToggleRow(t(R.string.refreeze_boot), t(R.string.refreeze_boot_sub), s.refreezeOnBoot) { on ->
             vm.updateSettings { it.copy(refreezeOnBoot = on) }
         }
 
         // ---------- Versiones nuevas de Q'app ----------
-        Section("Versiones nuevas de Q'app")
-        ToggleRow("Avisar versiones nuevas", "Una vez por día consulta en GitHub si hay una beta nueva. No manda ningún dato.", s.checkUpdates) { on ->
+        Section(t(R.string.new_versions))
+        ToggleRow(t(R.string.notify_versions), t(R.string.notify_versions_sub), s.checkUpdates) { on ->
             vm.updateSettings { it.copy(checkUpdates = on) }
         }
         val checking by vm.checkingUpdate.collectAsState()
-        Note(if (BuildConfig.BETA > 0) "Tenés instalada la beta ${BuildConfig.BETA}." else "Versión de desarrollo (sin número de beta).")
+        Note(if (BuildConfig.BETA > 0) t(R.string.installed_beta, BuildConfig.BETA) else t(R.string.dev_version))
         OutlinedButton(onClick = { vm.checkForUpdate(force = true) }, enabled = !checking,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-            Text(if (checking) "Buscando…" else "Buscar ahora")
+            Text(if (checking) t(R.string.searching) else t(R.string.check_now))
         }
 
         // ---------- Avanzado ----------
-        Section("Avanzado")
-        ToggleRow("Incluir servicios del sistema", "En el filtro «Sistema», muestra también los componentes que no tienen ícono", s.showServices) { on ->
+        Section(t(R.string.advanced))
+        ToggleRow(t(R.string.include_services), t(R.string.include_services_sub), s.showServices) { on ->
             if (on) warnServices = true else vm.updateSettings { it.copy(showServices = false) }
         }
-        ToggleRow("Mostrar nombre del paquete", "Muestra el identificador técnico de cada app", s.showPackageName) { on ->
+        ToggleRow(t(R.string.show_package), t(R.string.show_package_sub), s.showPackageName) { on ->
             vm.updateSettings { it.copy(showPackageName = on) }
         }
-        ToggleRow("Reiniciar el launcher", "Solo si las apps congeladas siguen apareciendo en tu pantalla de inicio", s.forceRestartLauncher) { on ->
+        ToggleRow(t(R.string.restart_launcher), t(R.string.restart_launcher_sub), s.forceRestartLauncher) { on ->
             vm.updateSettings { it.copy(forceRestartLauncher = on) }
         }
 
         // ---------- GestuBernS (si se ocultó de Grupos, queda acá) ----------
         if (s.hideG2bCard) {
-            Section("Mejor con GestuBernS")
+            Section(t(R.string.g2b_title))
             G2bCard(onShow = { vm.updateSettings { it.copy(hideG2bCard = false) } },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
@@ -304,8 +322,8 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Acerca de")
-                Text("Versión ${BuildConfig.VERSION_NAME}, créditos", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(t(R.string.about))
+                Text(t(R.string.version_credits, BuildConfig.VERSION_NAME), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
@@ -317,27 +335,51 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
             ApoyoButtons()
             Text(Apoyo.where, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Enviar reporte de error") }
+        TextButton(onClick = { report = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text(t(R.string.send_bug_report)) }
+        TextButton(onClick = {
+            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bersoage/QarentenApp/issues")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }, modifier = Modifier.padding(horizontal = 12.dp)) { Text(t(R.string.translation_help)) }
     }
     }
 
+    if (langDialog) AlertDialog(
+        onDismissRequest = { langDialog = false },
+        icon = { androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_language), null, Modifier.size(40.dp)) },
+        title = { Text(t(R.string.language)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val cur = app.qarentenapp.Lang.current()
+                app.qarentenapp.Lang.CODES.forEachIndexed { i, code ->
+                    Radio(if (i == 0) t(R.string.language_system) else app.qarentenapp.Lang.NATIVE[i], code == cur) {
+                        langDialog = false
+                        if (code != cur) {
+                            app.qarentenapp.Lang.set(code)
+                            if (android.os.Build.VERSION.SDK_INT < 33) (ctx as? android.app.Activity)?.recreate()
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { langDialog = false }) { Text(t(R.string.cancel)) } },
+    )
+
     if (warnSystem) AlertDialog(
         onDismissRequest = { warnSystem = false },
-        title = { Text("Apps del sistema") },
-        text = { Text("Congelar la app del sistema equivocada puede hacer que algo del celular deje de funcionar. Q'app protege las esenciales, pero usá esta opción solo si sabés qué estás congelando.") },
+        title = { Text(t(R.string.system_apps)) },
+        text = { Text(t(R.string.system_apps_text)) },
         confirmButton = {
-            TextButton(onClick = { warnSystem = false; vm.updateSettings { it.copy(showSystem = true, showSystemWarned = true) } }) { Text("Entiendo, mostrar") }
+            TextButton(onClick = { warnSystem = false; vm.updateSettings { it.copy(showSystem = true, showSystemWarned = true) } }) { Text(t(R.string.understood_show)) }
         },
-        dismissButton = { TextButton(onClick = { warnSystem = false }) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = { warnSystem = false }) { Text(t(R.string.cancel)) } },
     )
     if (warnServices) AlertDialog(
         onDismissRequest = { warnServices = false },
-        title = { Text("Servicios del sistema") },
-        text = { Text("¡Cuidado! Si congelás el servicio equivocado, el celular puede dejar de funcionar bien. Activalo solo si sabés exactamente qué hace cada servicio.") },
+        title = { Text(t(R.string.system_services)) },
+        text = { Text(t(R.string.system_services_text)) },
         confirmButton = {
-            TextButton(onClick = { warnServices = false; vm.updateSettings { it.copy(showServices = true) } }) { Text("Entiendo, mostrar") }
+            TextButton(onClick = { warnServices = false; vm.updateSettings { it.copy(showServices = true) } }) { Text(t(R.string.understood_show)) }
         },
-        dismissButton = { TextButton(onClick = { warnServices = false }) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = { warnServices = false }) { Text(t(R.string.cancel)) } },
     )
     if (setGroupPw) SetPasswordDialog(onDismiss = { setGroupPw = false }) { p -> setGroupPw = false; vm.setGroupPassword(p) }
     if (setPassword) SetPasswordDialog(onDismiss = { setPassword = false }) { p -> setPassword = false; vm.setPassword(p) }
@@ -345,18 +387,18 @@ fun SettingsScreen(vm: MainViewModel, back: () -> Unit, about: () -> Unit) {
         val text = vm.errorReport()
         AlertDialog(
             onDismissRequest = { report = false },
-            title = { Text("Reporte de error") },
-            text = { Text("Se va a compartir información técnica: modelo del celular, versión de Android, modo y los últimos comandos que ejecutó Q'app (con los nombres de paquete de las apps). Elegí con qué app enviarlo.") },
+            title = { Text(t(R.string.bug_report)) },
+            text = { Text(t(R.string.bug_report_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     report = false
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Reporte de error QuarentenApp ${BuildConfig.VERSION_NAME}")
+                        .putExtra(Intent.EXTRA_SUBJECT, t(R.string.bug_report_subject, BuildConfig.VERSION_NAME))
                         .putExtra(Intent.EXTRA_TEXT, text)
-                    runCatching { ctx.startActivity(Intent.createChooser(send, "Enviar reporte").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }) { Text("Compartir") }
+                    runCatching { ctx.startActivity(Intent.createChooser(send, t(R.string.send_report)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }) { Text(t(R.string.share)) }
             },
-            dismissButton = { TextButton(onClick = { report = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { report = false }) { Text(t(R.string.cancel)) } },
         )
     }
 }
@@ -412,7 +454,7 @@ private fun AppIconLarge(size: androidx.compose.ui.unit.Dp = 120.dp) {
         val layer = Modifier.requiredSize(size * 1.5f)
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_bg), null, layer,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_foreground), "Ícono de Q'app", layer,
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(app.qarentenapp.R.drawable.ic_launcher_foreground), t(R.string.app_icon_desc), layer,
             contentScale = androidx.compose.ui.layout.ContentScale.Fit)
     }
 }
@@ -432,7 +474,7 @@ fun BrandFull(modifier: Modifier = Modifier) {
 fun AboutScreen(vm: MainViewModel, back: () -> Unit) {
     val ctx = LocalContext.current
     Column {
-        QTopBar("Acerca de", onBack = back)
+        QTopBar(t(R.string.about), onBack = back)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             BrandFull(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 12.dp))
             Box(Modifier.fillMaxWidth().qCard(RoundedCornerShape(18.dp))) {
@@ -440,20 +482,20 @@ fun AboutScreen(vm: MainViewModel, back: () -> Unit) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "Versión ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.ExtraBold,
+                            t(R.string.version_n, BuildConfig.VERSION_NAME), fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer)
                                 .padding(horizontal = 12.dp, vertical = 4.dp),
                         )
-                        Text("Creada por Bernardo Soage", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
-                        Text("Corrientes, Argentina · 2026", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(t(R.string.created_by), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text(t(R.string.made_in), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.width(12.dp))
                     AppIconLarge(60.dp)
                 }
             }
             Text(
-                "🖐️ Combinala con GestuBernS: abrí tus grupos con un gesto.", fontSize = 14.sp,
+                t(R.string.g2b_combo), fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable { G2b.openOrGet(ctx) }.padding(vertical = 8.dp),
             )

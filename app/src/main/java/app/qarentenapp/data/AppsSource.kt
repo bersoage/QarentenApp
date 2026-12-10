@@ -1,5 +1,8 @@
 package app.qarentenapp.data
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -101,11 +104,11 @@ class AppsSource(private val context: Context) {
         val ai = pi.applicationInfo ?: return null
         val src = ai.sourceDir ?: ""
         val partition = when {
-            src.startsWith("/data") -> "Usuario (/data)"
-            src.startsWith("/system_ext") -> "Sistema (/system_ext)"
-            src.startsWith("/product") -> "Sistema (/product)"
-            src.startsWith("/vendor") -> "Fabricante (/vendor)"
-            src.startsWith("/system") -> "Sistema (/system)"
+            src.startsWith("/data") -> t(R.string.part_user)
+            src.startsWith("/system_ext") -> t(R.string.part_system_ext)
+            src.startsWith("/product") -> t(R.string.part_product)
+            src.startsWith("/vendor") -> t(R.string.part_vendor)
+            src.startsWith("/system") -> t(R.string.part_system)
             else -> src.substringBeforeLast('/').ifEmpty { "—" }
         }
         @Suppress("DEPRECATION")

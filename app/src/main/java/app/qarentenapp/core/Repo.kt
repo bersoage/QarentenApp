@@ -1,5 +1,9 @@
 package app.qarentenapp.core
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -173,7 +177,7 @@ object Repo {
         lock.withLock {
             val mode = ensureMode()
             if (mode == Mode.NONE) {
-                if (!silent) say("No hay root ni Shizuku activos")
+                if (!silent) say(t(R.string.no_engine_active))
                 return@withLock 0
             }
             if (!_fresh.value) setApps(withContext(Dispatchers.IO) { source.list() })
@@ -183,7 +187,7 @@ object Repo {
                 !e.protected && e.frozen != frozen
             }
             if (targets.isEmpty()) {
-                if (!silent && pkgs.any { map[it]?.protected == true }) say("Esa app está protegida y no se puede congelar")
+                if (!silent && pkgs.any { map[it]?.protected == true }) say(t(R.string.app_protected))
                 return@withLock 0
             }
             _busy.value = true
@@ -204,7 +208,7 @@ object Repo {
             _busy.value = false
             if (done.size < targets.size && !silent) {
                 val failed = targets.size - done.size
-                say(if (failed == 1) "No se pudo cambiar 1 app" else "No se pudieron cambiar $failed apps")
+                say(tp(R.plurals.couldnt_change, failed, failed))
             }
             done.size
         }
@@ -261,7 +265,7 @@ object Repo {
         ensureFresh()
         val e = appMap()[pkg] ?: return false
         if (e.frozen) setFrozen(listOf(pkg), false, origin)
-        val intent = source.launchIntent(pkg) ?: run { say("Esa app no se puede abrir directamente"); return false }
+        val intent = source.launchIntent(pkg) ?: run { say(t(R.string.cant_open_app)); return false }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return withContext(Dispatchers.Main) { runCatching { ctx.startActivity(intent) }.isSuccess }
     }

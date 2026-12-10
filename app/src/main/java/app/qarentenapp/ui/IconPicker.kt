@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,10 +68,10 @@ fun IconPickerDialog(current: String, groupApps: List<String>, onDismiss: () -> 
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
-                    IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") }
+                    IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.back)) }
                     OutlinedTextField(
                         query, { query = it }, singleLine = true,
-                        placeholder = { Text("Buscar ícono (ej.: banco, música, gym)") },
+                        placeholder = { Text(t(R.string.search_icon)) },
                         leadingIcon = { Icon(Icons.Outlined.Search, null) },
                         modifier = Modifier.weight(1f).padding(end = 8.dp),
                     )
@@ -82,13 +85,13 @@ fun IconPickerDialog(current: String, groupApps: List<String>, onDismiss: () -> 
                     // Ícono de una app
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Ícono de una app", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { allApps = !allApps }) { Text(if (allApps) "Solo las del grupo" else "Ver todas") }
+                            Text(t(R.string.app_icon), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { allApps = !allApps }) { Text(if (allApps) t(R.string.only_group_apps) else t(R.string.see_all)) }
                         }
                     }
                     if (appChoices.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(
-                            if (allApps) "No hay apps que coincidan." else "Este grupo todavía no tiene apps. Tocá «Ver todas».",
+                            if (allApps) t(R.string.no_app_match) else t(R.string.group_no_apps_see_all),
                             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -110,7 +113,7 @@ fun IconPickerDialog(current: String, groupApps: List<String>, onDismiss: () -> 
                         }
                     }
                     if (icons.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text("No hay íconos con ese nombre.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(t(R.string.no_icon_match), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

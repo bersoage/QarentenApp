@@ -1,5 +1,9 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -77,6 +81,8 @@ import kotlinx.coroutines.launch
  *  - Grupo: las apps de un grupo, para abrirlas (widget con "lanzamiento directo").
  */
 class PopupActivity : androidx.fragment.app.FragmentActivity() {
+    override fun attachBaseContext(base: android.content.Context) { super.attachBaseContext(app.qarentenapp.Lang.wrap(base)) }
+
 
     companion object {
         const val EXTRA_MODE = "mode"
@@ -106,12 +112,12 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                 val entryLocked = mode == MODE_GROUP && g != null && GroupLock.needsEntry(g)
                 var entered by remember { mutableStateOf(!entryLocked) }
                 LaunchedEffect(Unit) {
-                    if (entryLocked) auth.ask("Desbloquear «${g!!.name}»", GroupLock.methodOf(g), onDenied = { finish() }) { GroupLock.enter(g.id); entered = true }
+                    if (entryLocked) auth.ask(t(R.string.unlock_named, g!!.name), GroupLock.methodOf(g), onDenied = { finish() }) { GroupLock.enter(g.id); entered = true }
                 }
                 AuthGate(auth)
                 val appLocked = Security.appLocked(s) && !entryLocked
                 var unlocked by remember { mutableStateOf(!appLocked) }
-                LaunchedEffect(Unit) { if (appLocked) auth.ask("Desbloquear Q'app", onDenied = { finish() }) { unlocked = true } }
+                LaunchedEffect(Unit) { if (appLocked) auth.ask(t(R.string.unlock_app), onDenied = { finish() }) { unlocked = true } }
                 if (!entered || !unlocked) { /* esperando la autenticación */ }
                 else PopupContent(mode, groupId, fullscreen = mode == MODE_DRAWER && s.drawerFullscreen, close = { finish() })
             }
@@ -140,7 +146,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
         }
         val need = when { group != null -> GroupLock.needsForGroup(group); scoped -> false; else -> GroupLock.needsForApps(pkgs) }
         val method = if (group != null) GroupLock.methodOf(group) else GroupLock.methodForApps(pkgs)
-        if (need) auth.ask(if (group != null) "Desbloquear «${group.name}»" else "Desbloquear apps protegidas", method) {
+        if (need) auth.ask(if (group != null) t(R.string.unlock_named, group.name) else t(R.string.unlock_protected), method) {
             group?.let { GroupLock.grant(it.id) }; go()
         } else go()
     }
@@ -187,7 +193,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                         if (g != null) GroupTile(g, rows.isNotEmpty() && rows.filterNot { it.protected }.all { it.frozen }, 40.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(g?.name ?: "Grupo borrado", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = txt,
+                            Text(g?.name ?: t(R.string.group_deleted), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = txt,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (rows.isNotEmpty()) {
                                 val nf = rows.count { it.frozen }; val na = rows.size - nf
@@ -197,15 +203,15 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                                 }
                             }
                         }
-                        IconButton(onClick = close) { Icon(Icons.Filled.Close, "Cerrar", tint = sub) }
+                        IconButton(onClick = close) { Icon(Icons.Filled.Close, t(R.string.close), tint = sub) }
                     }
                     HorizontalDivider(color = line)
                     if (loading && g != null) {
                         // Primera vez de todas, sin memoria: no mostrar el grupo «vacío»
                         androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
-                        Text("Cargando…", color = sub, modifier = Modifier.padding(20.dp))
+                        Text(t(R.string.loading), color = sub, modifier = Modifier.padding(20.dp))
                     } else if (rows.isEmpty()) Text(
-                        if (g == null) "Este grupo ya no existe." else "Este grupo no tiene apps instaladas.",
+                        if (g == null) t(R.string.group_gone_dot) else t(R.string.group_no_installed),
                         color = sub, modifier = Modifier.padding(20.dp),
                     )
                     LazyColumn(Modifier.weight(1f, fill = false)) {
@@ -216,7 +222,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clickable(enabled = e.hasLauncher, onClickLabel = "Abrir ${e.label}") {
+                                        .clickable(enabled = e.hasLauncher, onClickLabel = t(R.string.open_named, e.label)) {
                                             lifecycleScope.launch { if (Repo.launch(e.pkg, Origin.SHORTCUT)) close() }
                                         }
                                         .heightIn(min = 56.dp)
@@ -227,24 +233,24 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                                     Column(Modifier.weight(1f)) {
                                         Text((if (system) "⚠️ " else "") + e.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = txt,
                                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        if (e.protected) Text("Protegida", fontSize = 12.sp, color = sub)
-                                        else if (system) Text("App del sistema, cuidado", fontSize = 12.sp, color = sub)
+                                        if (e.protected) Text(t(R.string.protected_), fontSize = 12.sp, color = sub)
+                                        else if (system) Text(t(R.string.system_app_careful2), fontSize = 12.sp, color = sub)
                                     }
                                 }
                                 // La etiqueta de estado también es el botón para cambiarlo
-                                if (e.protected) Icon(Icons.Filled.Lock, "Protegida", tint = sub, modifier = Modifier.padding(end = 18.dp))
+                                if (e.protected) Icon(Icons.Filled.Lock, t(R.string.protected_), tint = sub, modifier = Modifier.padding(end = 18.dp))
                                 else Box(
                                     Modifier.heightIn(min = 48.dp).clickable(
-                                        enabled = !busy, onClickLabel = if (e.frozen) "Descongelar ${e.label}" else "Congelar ${e.label}",
+                                        enabled = !busy, onClickLabel = if (e.frozen) t(R.string.unfreeze_named, e.label) else t(R.string.freeze_named, e.label),
                                     ) { guarded(listOf(e.pkg), !e.frozen, Origin.SHORTCUT, scoped = true) }.padding(horizontal = 12.dp),
                                     contentAlignment = Alignment.Center,
-                                ) { StatePill(e.frozen, if (e.frozen) "Congelada" else "Descongelada") }
+                                ) { StatePill(e.frozen, if (e.frozen) t(R.string.frozen) else t(R.string.unfrozen)) }
                             }
                             HorizontalDivider(Modifier.padding(start = 64.dp), color = line)
                         }
                     }
                     if (pending > 0) Text(
-                        "$pending ${if (pending == 1) "app pendiente" else "apps pendientes"} de instalar",
+                        tp(R.plurals.pending_install, pending, pending),
                         fontSize = 12.sp, color = sub, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                     // Acciones, abajo: Congelar todas (azul hielo) y Descongelar todas (borde, llama ámbar)
@@ -264,7 +270,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                         ) {
                             Glyph(GLYPH_SNOW, 20.dp, if (canFreeze) qc.onIceAction else sub)
                             Spacer(Modifier.width(8.dp))
-                            Text("Congelar todas", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(t(R.string.freeze_all), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         OutlinedButton(
                             onClick = { guarded(g.packages, false, Origin.SHORTCUT, group = g) },
@@ -275,7 +281,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                         ) {
                             Glyph(GLYPH_FLAME, 20.dp, if (canThaw) qc.flame else sub)
                             Spacer(Modifier.width(8.dp))
-                            Text("Descongelar todas", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = txt.copy(alpha = if (canThaw) 1f else 0.5f))
+                            Text(t(R.string.unfreeze_all), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = txt.copy(alpha = if (canThaw) 1f else 0.5f))
                         }
                     }
                 }
@@ -303,15 +309,15 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
         when (mode) {
             MODE_GROUP -> {
                 val g = config.groups.firstOrNull { it.id == groupId }
-                title = g?.name ?: "Grupo"
+                title = g?.name ?: t(R.string.group)
                 list = g?.packages?.filter { it in map } ?: emptyList()
             }
             MODE_QUICK -> {
-                title = "Menú rápido"
+                title = t(R.string.tile_quick)
                 list = (config.favorites + config.active).distinct().filter { it in map }
             }
             else -> {
-                title = "Cajón de cuarentena"
+                title = t(R.string.tile_drawer)
                 list = apps.filter { it.frozen && it.hasLauncher }.map { it.pkg }
             }
         }
@@ -335,7 +341,7 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            IconButton(onClick = close) { Icon(Icons.Filled.Close, "Cerrar") }
+                            IconButton(onClick = close) { Icon(Icons.Filled.Close, t(R.string.close)) }
                         }
                     }
                     if (mode == MODE_QUICK && config.groups.isNotEmpty()) {
@@ -357,9 +363,9 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Text(
                                 when (mode) {
-                                    MODE_QUICK -> "Marcá apps como favoritas para verlas acá."
-                                    MODE_GROUP -> "Este grupo no tiene apps instaladas."
-                                    else -> "No hay apps en cuarentena."
+                                    MODE_QUICK -> t(R.string.fav_empty)
+                                    MODE_GROUP -> t(R.string.group_no_installed)
+                                    else -> t(R.string.no_quarantined)
                                 },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp),
                             )
@@ -391,8 +397,8 @@ class PopupActivity : androidx.fragment.app.FragmentActivity() {
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(
-                            if (mode == MODE_QUICK) "Tocá para congelar o activar · Mantené presionado para abrir"
-                            else "Tocá para abrir · Mantené presionado para congelar o activar",
+                            if (mode == MODE_QUICK) t(R.string.popup_help_toggle)
+                            else t(R.string.popup_help_open),
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

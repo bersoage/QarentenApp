@@ -1,5 +1,9 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -74,7 +78,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
     var allowed by androidx.compose.runtime.remember(id) { mutableStateOf(!app.qarentenapp.core.GroupLock.needsEntry(g)) }
     if (!allowed) {
         androidx.compose.runtime.LaunchedEffect(id) {
-            vm.auth.ask("Desbloquear «${g.name}»", app.qarentenapp.core.GroupLock.methodOf(g), onDenied = back) { app.qarentenapp.core.GroupLock.enter(id); allowed = true }
+            vm.auth.ask(t(R.string.unlock_named, g.name), app.qarentenapp.core.GroupLock.methodOf(g), onDenied = back) { app.qarentenapp.core.GroupLock.enter(id); allowed = true }
         }
         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth())
         return
@@ -92,14 +96,14 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
     Col {
         TopAppBar(
             title = {},
-            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
+            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.back)) } },
             actions = {
-                IconButton(onClick = pick) { Icon(Icons.Outlined.PlaylistAdd, "Elegir apps") }
+                IconButton(onClick = pick) { Icon(Icons.Outlined.PlaylistAdd, t(R.string.choose_apps)) }
                 if (app.qarentenapp.core.Shortcuts.canPin(ctx)) IconButton(onClick = { app.qarentenapp.core.Shortcuts.pinGroup(ctx, g) }) {
-                    Icon(Icons.Outlined.AddToHomeScreen, "Agregar a pantalla de inicio")
+                    Icon(Icons.Outlined.AddToHomeScreen, t(R.string.add_to_home))
                 }
-                IconButton(onClick = { editing = true }) { Icon(Icons.Outlined.Edit, "Editar grupo") }
-                IconButton(onClick = { deleting = true }) { Icon(Icons.Outlined.Delete, "Borrar grupo") }
+                IconButton(onClick = { editing = true }) { Icon(Icons.Outlined.Edit, t(R.string.edit_group)) }
+                IconButton(onClick = { deleting = true }) { Icon(Icons.Outlined.Delete, t(R.string.delete_group)) }
             },
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -112,7 +116,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
                         Text(g.name, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                         Spacer(Modifier.height(6.dp))
                         if (installed.isEmpty()) {
-                            Text("Sin apps instaladas", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(t(R.string.no_installed_apps), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else {
                             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                             androidx.compose.foundation.layout.FlowRow(
@@ -124,8 +128,8 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
                             }
                         }
                         val extra = listOfNotNull(
-                            if (pending.isNotEmpty()) "${pending.size} pendientes" else null,
-                            when (g.lockMode) { 1 -> "🔒 protegido"; 2 -> "🔒 «todas» protegido"; else -> null },
+                            if (pending.isNotEmpty()) tp(R.plurals.pending_n, pending.size, pending.size) else null,
+                            when (g.lockMode) { 1 -> t(R.string.locked_badge); 2 -> t(R.string.locked_all_badge); else -> null },
                         ).joinToString(" · ")
                         if (extra.isNotEmpty()) Text(extra, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
@@ -147,7 +151,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
                     ) {
                         Glyph(GLYPH_SNOW, 18.dp, if (canFreeze) qc.onIceAction else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text("Congelar todas", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Text(t(R.string.freeze_all), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                     }
                     androidx.compose.material3.OutlinedButton(
                         onClick = { vm.setGroupFrozen(g, false) },
@@ -159,7 +163,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
                     ) {
                         Glyph(GLYPH_FLAME, 18.dp, if (canThaw) qc.flame else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text("Descongelar todas", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
+                        Text(t(R.string.unfreeze_all), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -167,8 +171,8 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
 
             if (g.packages.isEmpty()) item {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-                    Text("Este grupo está vacío.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = pick) { Text("Elegir apps") }
+                    Text(t(R.string.group_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = pick) { Text(t(R.string.choose_apps)) }
                 }
             }
 
@@ -179,12 +183,12 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
                     others = groupNamesOf(config.groups, e.pkg, g.id),
                     onToggle = { vm.toggle(e.pkg, g.id) },
                     menu = listOf(
-                        "Abrir" to { vm.launch(e.pkg); Unit },
-                        (if (e.frozen) "Descongelar" else "Congelar") to { vm.toggle(e.pkg, g.id); Unit },
-                        "Ficha de la app" to { openApp(e.pkg) },
-                        (if (e.pkg in config.favorites) "Quitar de favoritas" else "Agregar a favoritas") to { vm.toggleFavorite(e.pkg) },
-                        "Acceso directo para abrirla" to { app.qarentenapp.core.Shortcuts.pinApp(ctx, e.pkg); Unit },
-                        "Quitar del grupo" to { vm.removeFromGroup(g.id, e.pkg) },
+                        t(R.string.open) to { vm.launch(e.pkg); Unit },
+                        (if (e.frozen) t(R.string.unfreeze) else t(R.string.freeze)) to { vm.toggle(e.pkg, g.id); Unit },
+                        t(R.string.app_details) to { openApp(e.pkg) },
+                        (if (e.pkg in config.favorites) t(R.string.fav_remove) else t(R.string.fav_add)) to { vm.toggleFavorite(e.pkg) },
+                        t(R.string.shortcut_to_open) to { app.qarentenapp.core.Shortcuts.pinApp(ctx, e.pkg); Unit },
+                        t(R.string.remove_from_group) to { vm.removeFromGroup(g.id, e.pkg) },
                     ),
                 )
             }
@@ -193,11 +197,11 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
                 item {
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 20.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Pendientes · ${pending.size}", fontWeight = FontWeight.SemiBold)
-                            Text("Venían en tu backup y no están instaladas. Tocá una para buscarla en Play Store.",
+                            Text(t(R.string.pending_title, pending.size), fontWeight = FontWeight.SemiBold)
+                            Text(t(R.string.pending_hint),
                                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        OutlinedButton(onClick = { vm.removePending(g.id) }) { Text("Quitar") }
+                        OutlinedButton(onClick = { vm.removePending(g.id) }) { Text(t(R.string.remove)) }
                     }
                 }
                 items(pending, key = { "p:$it" }) { p ->
@@ -207,7 +211,7 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
 
             item {
                 Text(
-                    "Tocá una app para abrirla · Tocá «Congelada» o «Descongelada» para cambiarla · Mantené presionado para más opciones",
+                    t(R.string.group_help),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp),
                 )
@@ -215,15 +219,15 @@ fun GroupScreen(vm: MainViewModel, id: String, back: () -> Unit, pick: () -> Uni
         }
     }
 
-    if (editing) GroupDialog("Editar grupo", g.name, g.icon, g.color, onDismiss = { editing = false }, groupApps = g.packages, vm = vm, initialLock = g.lockMode, initialMethod = g.lockMethod) { n, i, c, l, m ->
+    if (editing) GroupDialog(t(R.string.edit_group), g.name, g.icon, g.color, onDismiss = { editing = false }, groupApps = g.packages, vm = vm, initialLock = g.lockMode, initialMethod = g.lockMethod) { n, i, c, l, m ->
         editing = false; vm.updateGroup(g.id, n, i, c, l, m)
     }
     if (deleting) AlertDialog(
         onDismissRequest = { deleting = false },
-        title = { Text("¿Borrar «${g.name}»?") },
-        text = { Text("Se borra el grupo. Las apps quedan como están (congeladas o activas).") },
-        confirmButton = { TextButton(onClick = { deleting = false; vm.deleteGroup(g.id); back() }) { Text("Borrar") } },
-        dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancelar") } },
+        title = { Text(t(R.string.delete_named_q, g.name)) },
+        text = { Text(t(R.string.delete_group_text)) },
+        confirmButton = { TextButton(onClick = { deleting = false; vm.deleteGroup(g.id); back() }) { Text(t(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = { deleting = false }) { Text(t(R.string.cancel)) } },
     )
 }
 
@@ -286,19 +290,19 @@ private fun AppRow(
                 Column(Modifier.weight(1f)) {
                     Text((if (system) "⚠️ " else "") + e.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val extra = listOfNotNull(
-                        when { e.protected -> "Protegida"; system -> "App del sistema, cuidado"; else -> null },
+                        when { e.protected -> t(R.string.protected_); system -> t(R.string.system_app_careful2); else -> null },
                         groupsText(others),
                     ).joinToString(" · ")
                     if (extra.isNotEmpty()) Text(extra, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                 }
             }
             // La etiqueta de estado es también el botón para cambiarlo
-            if (e.protected) Icon(Icons.Outlined.Lock, "Protegida", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(end = 18.dp))
+            if (e.protected) Icon(Icons.Outlined.Lock, t(R.string.protected_), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(end = 18.dp))
             else Box(
-                Modifier.heightIn(min = 48.dp).clickable(onClickLabel = if (e.frozen) "Descongelar ${e.label}" else "Congelar ${e.label}", onClick = onToggle)
+                Modifier.heightIn(min = 48.dp).clickable(onClickLabel = if (e.frozen) t(R.string.unfreeze_named, e.label) else t(R.string.freeze_named, e.label), onClick = onToggle)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { StatePill(e.frozen, if (e.frozen) "Congelada" else "Descongelada") }
+            ) { StatePill(e.frozen, if (e.frozen) t(R.string.frozen) else t(R.string.unfrozen)) }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             menu.forEach { (text, action) -> DropdownMenuItem(text = { Text(text) }, onClick = { open = false; action() }) }
@@ -321,13 +325,13 @@ private fun PendingRow(vm: MainViewModel, pkg: String, onTap: () -> Unit, onRemo
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(pkg.substringAfterLast('.'), fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Pendiente de instalar · $pkg", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                Text(t(R.string.pending_install_pkg, pkg), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("Buscar en Play Store") }, onClick = { open = false; onTap() })
-            DropdownMenuItem(text = { Text("Quitar del grupo") }, onClick = { open = false; onRemove() })
+            DropdownMenuItem(text = { Text(t(R.string.search_play)) }, onClick = { open = false; onTap() })
+            DropdownMenuItem(text = { Text(t(R.string.remove_from_group)) }, onClick = { open = false; onRemove() })
         }
     }
 }

@@ -1,5 +1,8 @@
 package app.qarentenapp.core
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.pm.PackageManager
 import android.os.Process
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +70,7 @@ object Freezer {
         when (mode) {
             Mode.ROOT -> exec(arrayOf("su", "-c", script))
             Mode.SHIZUKU -> execShizuku(arrayOf("sh", "-c", script))
-            Mode.NONE -> ShellResult(false, "Sin root ni Shizuku")
+            Mode.NONE -> ShellResult(false, t(R.string.no_engine))
         }
     }
 
@@ -80,7 +83,7 @@ object Freezer {
             val p: java.lang.Process = when (mode) {
                 Mode.ROOT -> Runtime.getRuntime().exec(arrayOf("su", "-c", command))
                 Mode.SHIZUKU -> shizukuProcess(arrayOf("sh", "-c", command))
-                Mode.NONE -> return@runCatching ShellResult(false, "Sin root ni Shizuku")
+                Mode.NONE -> return@runCatching ShellResult(false, t(R.string.no_engine))
             }
             p.outputStream.use { o -> input.inputStream().use { it.copyTo(o) } }
             val out = p.inputStream.bufferedReader().readText() + p.errorStream.bufferedReader().readText()

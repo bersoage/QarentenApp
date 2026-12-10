@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -51,19 +54,17 @@ fun G2bCard(onHide: (() -> Unit)? = null, onShow: (() -> Unit)? = null, modifier
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Mejor con GestuBernS 🖐️", fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
+            Text(t(R.string.g2b_title_hand), fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                 color = MaterialTheme.colorScheme.onSecondaryContainer)
             Text(
-                "Q'app congela lo que casi no usás. GestuBernS te lo abre en el momento justo: " +
-                    "un gesto de 3 dedos y aparece tu grupo, o su launchpad flotante con todo. " +
-                    "100 apps instaladas, ninguna molestando de fondo.",
+                t(R.string.g2b_text),
                 fontSize = 14.sp, color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = { G2b.openOrGet(ctx) }) { Text(if (installed) "Abrir GestuBernS" else "Conseguir GestuBernS") }
+                Button(onClick = { G2b.openOrGet(ctx) }) { Text(if (installed) t(R.string.g2b_open) else t(R.string.g2b_get)) }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                    if (onHide != null) TextButton(onClick = onHide) { Text("Ocultar") }
-                    if (onShow != null) TextButton(onClick = onShow) { Text("Mostrar en Grupos") }
+                    if (onHide != null) TextButton(onClick = onHide) { Text(t(R.string.hide)) }
+                    if (onShow != null) TextButton(onClick = onShow) { Text(t(R.string.show_in_groups)) }
                 }
             }
         }

@@ -21,6 +21,7 @@
 
     <application
         android:name=".QApp"
+        android:localeConfig="@xml/locales_config"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -56,7 +57,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity=""
-            android:label="Cajón de cuarentena"
+            android:label="@string/tile_drawer"
             android:theme="@style/Theme.QApp.Translucent" />
 
         <!-- Lista clásica "Accesos directos" del launcher (también la usan otras apps) -->
@@ -64,7 +65,7 @@
             android:name=".ui.CreateGroupShortcut"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="Grupo de Q'app">
+            android:label="@string/sc_group">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -74,7 +75,7 @@
             android:name=".ui.CreateAppShortcut"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="App en cuarentena (Q'app)">
+            android:label="@string/sc_app">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -84,7 +85,7 @@
             android:name=".ui.CreateDrawerShortcut"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="Cajón de cuarentena"
+            android:label="@string/tile_drawer"
             android:theme="@style/Theme.QApp.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -104,7 +105,7 @@
         <receiver
             android:name=".core.QWidgetProvider"
             android:exported="true"
-            android:label="Q'app (anterior)">
+            android:label="@string/w_old">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -116,7 +117,7 @@
         <receiver
             android:name=".core.AppWidget"
             android:exported="true"
-            android:label="Q'app · App">
+            android:label="@string/w_app">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -127,7 +128,7 @@
         <receiver
             android:name=".core.GroupWidget"
             android:exported="true"
-            android:label="Q'app · Grupo">
+            android:label="@string/w_group">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -138,7 +139,7 @@
         <receiver
             android:name=".core.GroupWindowWidget"
             android:exported="true"
-            android:label="Q'app · Ventana de grupo">
+            android:label="@string/w_groupwin">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

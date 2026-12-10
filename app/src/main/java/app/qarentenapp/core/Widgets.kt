@@ -1,5 +1,7 @@
 package app.qarentenapp.core
 
+import app.qarentenapp.t
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -60,7 +62,7 @@ object Widgets {
         val rv = RemoteViews(context.packageName, R.layout.widget_small)
         if (conf == null) {
             rv.setImageViewResource(R.id.w_icon, R.drawable.marca_q)
-            rv.setTextViewText(R.id.w_label, "Configurar")
+            rv.setTextViewText(R.id.w_label, t(R.string.configure))
             rv.setViewVisibility(R.id.w_status, View.GONE)
             manager.updateAppWidget(id, rv)
             return
@@ -69,7 +71,7 @@ object Widgets {
         val (label, frozen, bitmap) = when (conf.kind) {
             "group" -> {
                 val g = Repo.config.value.groups.firstOrNull { it.id == conf.target }
-                if (g == null) Triple("Grupo borrado", false, null)
+                if (g == null) Triple(t(R.string.group_deleted), false, null)
                 else {
                     val f = Repo.groupFrozen(g)
                     Triple(g.name, f, runCatching { Bitmaps.group(g, f, 192) }.getOrNull())

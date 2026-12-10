@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -17,6 +20,8 @@ import kotlinx.coroutines.launch
  * Si hay contraseña activada, la pide antes de actuar.
  */
 class ActionActivity : FragmentActivity() {
+    override fun attachBaseContext(base: android.content.Context) { super.attachBaseContext(app.qarentenapp.Lang.wrap(base)) }
+
 
     companion object {
         const val ACTION_TOGGLE_GROUP = "app.qarentenapp.TOGGLE_GROUP"
@@ -37,7 +42,7 @@ class ActionActivity : FragmentActivity() {
                 auth.ask(groupAuth.first, groupAuth.second, onDenied = { finish() }) { perform(intent) }
             }
             Security.appLocked(s) -> setContent { QTheme { AuthGate(auth) } }.also {
-                auth.ask("Desbloquear Q'app", onDenied = { finish() }) { perform(intent) }
+                auth.ask(t(R.string.unlock_app), onDenied = { finish() }) { perform(intent) }
             }
             else -> perform(intent)
         }
@@ -50,8 +55,8 @@ class ActionActivity : FragmentActivity() {
         val id = intent.getStringExtra(EXTRA_ID) ?: return null
         val groups = Repo.config.value.groups
         fun forGroup(gid: String) = groups.firstOrNull { it.id == gid }?.takeIf { GroupLock.needsForGroup(it) }
-            ?.let { "Desbloquear «${it.name}»" to GroupLock.methodOf(it) }
-        fun forApp(pkg: String) = if (GroupLock.needsForApps(listOf(pkg))) "Desbloquear ${Repo.labelOf(pkg)}" to GroupLock.methodForApps(listOf(pkg)) else null
+            ?.let { t(R.string.unlock_named, it.name) to GroupLock.methodOf(it) }
+        fun forApp(pkg: String) = if (GroupLock.needsForApps(listOf(pkg))) t(R.string.unlock_plain, Repo.labelOf(pkg)) to GroupLock.methodForApps(listOf(pkg)) else null
         return when (intent.action) {
             ACTION_TOGGLE_GROUP -> forGroup(id)
             ACTION_TOGGLE_APP -> forApp(id)
@@ -121,12 +126,12 @@ class ActionActivity : FragmentActivity() {
 
     private suspend fun toggleGroup(id: String, origin: Origin, confirmed: Boolean = false) {
         Repo.ensureFresh()
-        val g = Repo.config.value.groups.firstOrNull { it.id == id } ?: return toast("Ese grupo ya no existe")
+        val g = Repo.config.value.groups.firstOrNull { it.id == id } ?: return toast(t(R.string.group_gone))
         val name = g.name
         if (!confirmed && needsConfirm(g.packages, !Repo.groupFrozen(g)) { toggleGroup(id, origin, true) }) return
         when (Repo.toggleGroup(id, origin)) {
-            true -> toast("«$name» congelado")
-            false -> toast("«$name» activo")
+            true -> toast(t(R.string.group_frozen_toast, name))
+            false -> toast(t(R.string.group_active_toast, name))
             null -> {}
         }
     }
@@ -136,9 +141,9 @@ class ActionActivity : FragmentActivity() {
         val e = Repo.appMap()[pkg]
         if (!confirmed && e != null && needsConfirm(listOf(pkg), !e.frozen) { toggleApp(pkg, origin, true) }) return
         when (Repo.toggle(pkg, origin)) {
-            true -> toast("${Repo.labelOf(pkg)} congelada")
-            false -> toast("${Repo.labelOf(pkg)} activa")
-            null -> toast("Esa app no está instalada")
+            true -> toast(t(R.string.app_frozen_toast, Repo.labelOf(pkg)))
+            false -> toast(t(R.string.app_active_toast, Repo.labelOf(pkg)))
+            null -> toast(t(R.string.app_not_installed))
         }
     }
 

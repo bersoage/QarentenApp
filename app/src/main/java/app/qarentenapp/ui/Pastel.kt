@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -157,7 +160,7 @@ const val GLYPH_FLAME = ""
 @Composable
 fun StateCount(frozen: Boolean, n: Int, modifier: Modifier = Modifier, small: Boolean = false) {
     val c = q
-    val text = if (frozen) "$n ${if (n == 1) "congelada" else "congeladas"}" else "$n ${if (n == 1) "descongelada" else "descongeladas"}"
+    val text = if (frozen) tp(R.plurals.frozen_n, n, n) else tp(R.plurals.unfrozen_n, n, n)
     StatePill(frozen, text, modifier, small)
 }
 
@@ -239,7 +242,7 @@ fun QTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable ()
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) androidx.compose.material3.IconButton(onClick = onBack) {
-            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+            Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t(R.string.back))
         }
         Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
         actions()

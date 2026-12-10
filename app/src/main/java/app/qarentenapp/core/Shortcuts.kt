@@ -1,5 +1,7 @@
 package app.qarentenapp.core
 
+import app.qarentenapp.t
+
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -37,7 +39,7 @@ object Shortcuts {
     fun groupInfo(context: Context, g: Group, id: String = "group_${g.id}"): ShortcutInfoCompat =
         ShortcutInfoCompat.Builder(context, id)
             .setShortLabel(g.name)
-            .setLongLabel("Grupo «${g.name}»")
+            .setLongLabel(t(R.string.group_named, g.name))
             .setIcon(IconCompat.createWithAdaptiveBitmap(Bitmaps.group(g, Repo.groupFrozen(g), 432, adaptive = true)))
             .setIntent(groupPopup(context, g.id))
             .build()
@@ -46,7 +48,7 @@ object Shortcuts {
     fun groupToggleInfo(context: Context, g: Group): ShortcutInfoCompat =
         ShortcutInfoCompat.Builder(context, "grouptoggle_${g.id}")
             .setShortLabel(g.name)
-            .setLongLabel("Congelar o activar «${g.name}»")
+            .setLongLabel(t(R.string.toggle_named, g.name))
             .setIcon(IconCompat.createWithAdaptiveBitmap(Bitmaps.group(g, Repo.groupFrozen(g), 432, adaptive = true)))
             .setIntent(action(context, ActionActivity.ACTION_TOGGLE_GROUP, g.id))
             .build()
@@ -61,15 +63,15 @@ object Shortcuts {
 
     fun drawerInfo(context: Context, id: String = "drawer"): ShortcutInfoCompat =
         ShortcutInfoCompat.Builder(context, id)
-            .setShortLabel("Cuarentena")
-            .setLongLabel("Cajón de cuarentena")
+            .setShortLabel(t(R.string.quarantine))
+            .setLongLabel(t(R.string.tile_drawer))
             .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
             .setIntent(popup(context, PopupActivity.MODE_DRAWER))
             .build()
 
     fun quickInfo(context: Context, id: String = "quick"): ShortcutInfoCompat =
         ShortcutInfoCompat.Builder(context, id)
-            .setShortLabel("Menú rápido")
+            .setShortLabel(t(R.string.tile_quick))
             .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
             .setIntent(popup(context, PopupActivity.MODE_QUICK))
             .build()

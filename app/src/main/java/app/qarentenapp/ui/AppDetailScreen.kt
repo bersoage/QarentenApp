@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -62,15 +65,15 @@ fun AppDetailScreen(vm: MainViewModel, pkg: String, back: () -> Unit) {
     Column {
         TopAppBar(
             title = { Text(e?.label ?: pkg) },
-            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
+            navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.back)) } },
             actions = {
                 IconButton(onClick = { vm.toggleFavorite(pkg) }) {
-                    Icon(if (fav) Icons.Filled.Star else Icons.Outlined.StarBorder, if (fav) "Quitar de favoritas" else "Agregar a favoritas")
+                    Icon(if (fav) Icons.Filled.Star else Icons.Outlined.StarBorder, if (fav) t(R.string.fav_remove) else t(R.string.fav_add))
                 }
             },
         )
         if (e == null || d == null) {
-            Text("Esta app no está instalada.", modifier = Modifier.padding(24.dp))
+            Text(t(R.string.app_not_installed_dot), modifier = Modifier.padding(24.dp))
         } else Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(vm, pkg, 72.dp, frozen = e.frozen)
@@ -79,17 +82,17 @@ fun AppDetailScreen(vm: MainViewModel, pkg: String, back: () -> Unit) {
                     Text(e.label, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         when {
-                            e.protected -> "Protegida · no se puede congelar"
-                            e.frozen -> "Congelada"
-                            else -> "Activa"
+                            e.protected -> t(R.string.protected_cant_freeze)
+                            e.frozen -> t(R.string.frozen)
+                            else -> t(R.string.active)
                         },
                         color = if (e.frozen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!e.protected) Button(onClick = { vm.toggle(pkg) }) { Text(if (e.frozen) "Activar" else "Congelar") }
-                if (e.hasLauncher) OutlinedButton(onClick = { vm.launch(pkg) }) { Text("Abrir") }
+                if (!e.protected) Button(onClick = { vm.toggle(pkg) }) { Text(if (e.frozen) t(R.string.activate) else t(R.string.freeze)) }
+                if (e.hasLauncher) OutlinedButton(onClick = { vm.launch(pkg) }) { Text(t(R.string.open)) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = {
@@ -97,25 +100,25 @@ fun AppDetailScreen(vm: MainViewModel, pkg: String, back: () -> Unit) {
                         ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
-                }, label = { Text("Info de Android") })
+                }, label = { Text(t(R.string.android_info)) })
                 AssistChip(onClick = { vm.openStore(pkg) }, label = { Text("Play Store") })
-                if (Shortcuts.canPin(ctx) && e.hasLauncher) AssistChip(onClick = { Shortcuts.pinApp(ctx, pkg) }, label = { Text("Acceso directo") })
+                if (Shortcuts.canPin(ctx) && e.hasLauncher) AssistChip(onClick = { Shortcuts.pinApp(ctx, pkg) }, label = { Text(t(R.string.shortcut)) })
             }
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
-            Info("Paquete", d.pkg)
-            Info("Versión", "${d.version} (${d.versionCode})")
-            Info("Instalada", df.format(Date(d.firstInstall)))
-            Info("Última actualización", df.format(Date(d.lastUpdate)))
-            Info("Partición", d.partition)
-            Info("Tipo", if (d.isSystem) (if (e.hasLauncher) "App del sistema" else "Servicio del sistema") else "App de usuario")
+            Info(t(R.string.package_label), d.pkg)
+            Info(t(R.string.version_label), "${d.version} (${d.versionCode})")
+            Info(t(R.string.installed_label), df.format(Date(d.firstInstall)))
+            Info(t(R.string.last_update), df.format(Date(d.lastUpdate)))
+            Info(t(R.string.partition), d.partition)
+            Info(t(R.string.type_label), if (d.isSystem) (if (e.hasLauncher) t(R.string.system_app) else t(R.string.system_service)) else t(R.string.user_app))
             val groups = config.groups.filter { pkg in it.packages }.joinToString(", ") { it.name }
-            Info("Grupos", groups.ifEmpty { "Ninguno" })
+            Info(t(R.string.groups), groups.ifEmpty { t(R.string.none) })
 
             HorizontalDivider(Modifier.padding(vertical = 16.dp))
-            Text("Permisos", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(t(R.string.permissions), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
             val cats = PermCategory.of(d.permissions)
-            if (cats.isEmpty()) Text("No pide permisos relevantes.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (cats.isEmpty()) Text(t(R.string.no_relevant_perms), color = MaterialTheme.colorScheme.onSurfaceVariant)
             cats.forEach { c ->
                 Text("• ${c.label}", modifier = Modifier.padding(top = 6.dp))
                 Text(
@@ -125,7 +128,7 @@ fun AppDetailScreen(vm: MainViewModel, pkg: String, back: () -> Unit) {
             }
             if (d.permissions.isNotEmpty()) {
                 OutlinedButton(onClick = { showAllPerms = !showAllPerms }, modifier = Modifier.padding(top = 12.dp)) {
-                    Text(if (showAllPerms) "Ocultar lista completa" else "Ver todos (${d.permissions.size})")
+                    Text(if (showAllPerms) t(R.string.hide_full_list) else t(R.string.see_all_n, d.permissions.size))
                 }
                 if (showAllPerms) d.permissions.sorted().forEach {
                     Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

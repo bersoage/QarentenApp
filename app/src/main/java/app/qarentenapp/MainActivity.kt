@@ -14,6 +14,8 @@ import app.qarentenapp.ui.QTheme
 import rikka.shizuku.Shizuku
 
 class MainActivity : FragmentActivity() {
+    override fun attachBaseContext(base: android.content.Context) { super.attachBaseContext(app.qarentenapp.Lang.wrap(base)) }
+
 
     private val vm: MainViewModel by viewModels()
 

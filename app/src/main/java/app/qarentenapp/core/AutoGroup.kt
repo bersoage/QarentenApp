@@ -1,5 +1,8 @@
 package app.qarentenapp.core
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -17,26 +20,26 @@ data class Proposal(val name: String, val icon: String, val color: Int, val pack
  */
 object AutoGroup {
 
-    private data class Cat(val name: String, val icon: String, val color: Int, val keywords: List<String>)
+    private data class Cat(val name: Int, val icon: String, val color: Int, val keywords: List<String>)
 
     private val cats = linkedMapOf(
-        "bank" to Cat("Bancos y billeteras", "account_balance", 3, listOf("bank", "banco", "banca", "wallet", "billetera", "pay", "pago", "cuenta", "finanz", "credit", "tarjeta", "homebanking", "broker", "invest", "crypto", "cripto", "binance", "dolar")),
-        "shopping" to Cat("Compras", "shopping_cart", 0, listOf("shop", "store", "tienda", "compra", "mercado", "market", "sale", "oferta", "outlet", "ecommerce")),
-        "food" to Cat("Comida y delivery", "restaurant", 1, listOf("food", "comida", "delivery", "pedido", "eats", "rappi", "pedidosya", "burger", "pizza", "restaurant")),
-        "social" to Cat("Sociales", "groups", 5, listOf("social", "facebook", "instagram", "twitter", "tiktok", "threads", "reddit", "snapchat", "pinterest", "linkedin")),
-        "chat" to Cat("Mensajería", "chat", 0, listOf("whatsapp", "telegram", "messenger", "messag", "chat", "signal", "discord", "slack", "sms")),
-        "games" to Cat("Juegos", "sports_esports", 2, listOf("game", "games", "juego", "play", "puzzle", "racing", "chess", "clash", "candy")),
-        "music" to Cat("Música y audio", "headphones", 1, listOf("music", "musica", "spotify", "audio", "radio", "podcast", "sound", "mp3", "player")),
-        "video" to Cat("Video y TV", "movie", 5, listOf("video", "tv", "netflix", "youtube", "disney", "prime", "hbo", "max", "stream", "flow", "star", "paramount", "twitch")),
-        "photo" to Cat("Fotos e imágenes", "photo_camera", 4, listOf("photo", "foto", "camera", "camara", "gallery", "galeria", "image", "imagen", "snap", "lightroom", "picsart", "nikon", "canon")),
-        "maps" to Cat("Mapas y viajes", "map", 6, listOf("map", "mapa", "gps", "navig", "waze", "travel", "viaje", "booking", "airbnb", "flight", "vuelo", "hotel", "trip")),
-        "transport" to Cat("Transporte", "directions_car", 7, listOf("uber", "cabify", "didi", "taxi", "remis", "bus", "colectivo", "tren", "subte", "sube", "transit", "moovit", "parking", "estacionamiento")),
-        "health" to Cat("Salud y deporte", "fitness_center", 6, listOf("fit", "gym", "health", "salud", "workout", "run", "strava", "yoga", "medit", "sleep", "step", "pasos", "doctor", "medic", "farmacia")),
-        "work" to Cat("Oficina y trabajo", "work", 7, listOf("office", "oficina", "word", "excel", "docs", "sheets", "slides", "drive", "notion", "trello", "calendar", "mail", "outlook", "gmail", "zoom", "meet", "teams", "pdf", "scanner")),
-        "ai" to Cat("Inteligencia artificial", "smart_toy", 3, listOf("chatgpt", "openai", "claude", "anthropic", "gemini", "copilot", "deepseek", "grok", "perplexity", "meta ai", "qwen", "mistral", "poe")),
-        "news" to Cat("Noticias y lectura", "newspaper", 4, listOf("news", "noticia", "diario", "clarin", "infobae", "nacion", "kindle", "book", "libro", "read", "lector")),
-        "edu" to Cat("Educación", "school", 2, listOf("learn", "duolingo", "school", "escuela", "edu", "curso", "course", "classroom", "academy", "aprend")),
-        "tools" to Cat("Herramientas", "build", 7, listOf("tool", "util", "file", "archivo", "manager", "cleaner", "vpn", "launcher", "keyboard", "teclado", "flashlight", "linterna", "calculator", "calculadora", "clock", "reloj", "weather", "clima", "backup", "root", "shizuku", "magisk")),
+        "bank" to Cat(R.string.cat_bank, "account_balance", 3, listOf("bank", "banco", "banca", "wallet", "billetera", "pay", "pago", "cuenta", "finanz", "credit", "tarjeta", "homebanking", "broker", "invest", "crypto", "cripto", "binance", "dolar")),
+        "shopping" to Cat(R.string.cat_shopping, "shopping_cart", 0, listOf("shop", "store", "tienda", "compra", "mercado", "market", "sale", "oferta", "outlet", "ecommerce")),
+        "food" to Cat(R.string.cat_food, "restaurant", 1, listOf("food", "comida", "delivery", "pedido", "eats", "rappi", "pedidosya", "burger", "pizza", "restaurant")),
+        "social" to Cat(R.string.cat_social, "groups", 5, listOf("social", "facebook", "instagram", "twitter", "tiktok", "threads", "reddit", "snapchat", "pinterest", "linkedin")),
+        "chat" to Cat(R.string.cat_chat, "chat", 0, listOf("whatsapp", "telegram", "messenger", "messag", "chat", "signal", "discord", "slack", "sms")),
+        "games" to Cat(R.string.cat_games, "sports_esports", 2, listOf("game", "games", "juego", "play", "puzzle", "racing", "chess", "clash", "candy")),
+        "music" to Cat(R.string.cat_music, "headphones", 1, listOf("music", "musica", "spotify", "audio", "radio", "podcast", "sound", "mp3", "player")),
+        "video" to Cat(R.string.cat_video, "movie", 5, listOf("video", "tv", "netflix", "youtube", "disney", "prime", "hbo", "max", "stream", "flow", "star", "paramount", "twitch")),
+        "photo" to Cat(R.string.cat_photo, "photo_camera", 4, listOf("photo", "foto", "camera", "camara", "gallery", "galeria", "image", "imagen", "snap", "lightroom", "picsart", "nikon", "canon")),
+        "maps" to Cat(R.string.cat_maps, "map", 6, listOf("map", "mapa", "gps", "navig", "waze", "travel", "viaje", "booking", "airbnb", "flight", "vuelo", "hotel", "trip")),
+        "transport" to Cat(R.string.cat_transport, "directions_car", 7, listOf("uber", "cabify", "didi", "taxi", "remis", "bus", "colectivo", "tren", "subte", "sube", "transit", "moovit", "parking", "estacionamiento")),
+        "health" to Cat(R.string.cat_health, "fitness_center", 6, listOf("fit", "gym", "health", "salud", "workout", "run", "strava", "yoga", "medit", "sleep", "step", "pasos", "doctor", "medic", "farmacia")),
+        "work" to Cat(R.string.cat_work, "work", 7, listOf("office", "oficina", "word", "excel", "docs", "sheets", "slides", "drive", "notion", "trello", "calendar", "mail", "outlook", "gmail", "zoom", "meet", "teams", "pdf", "scanner")),
+        "ai" to Cat(R.string.cat_ai, "smart_toy", 3, listOf("chatgpt", "openai", "claude", "anthropic", "gemini", "copilot", "deepseek", "grok", "perplexity", "meta ai", "qwen", "mistral", "poe")),
+        "news" to Cat(R.string.cat_news, "newspaper", 4, listOf("news", "noticia", "diario", "clarin", "infobae", "nacion", "kindle", "book", "libro", "read", "lector")),
+        "edu" to Cat(R.string.cat_edu, "school", 2, listOf("learn", "duolingo", "school", "escuela", "edu", "curso", "course", "classroom", "academy", "aprend")),
+        "tools" to Cat(R.string.cat_tools, "build", 7, listOf("tool", "util", "file", "archivo", "manager", "cleaner", "vpn", "launcher", "keyboard", "teclado", "flashlight", "linterna", "calculator", "calculadora", "clock", "reloj", "weather", "clima", "backup", "root", "shizuku", "magisk")),
     )
 
     /** Apps conocidas → rubro (paquete exacto o prefijo). */
@@ -155,7 +158,7 @@ object AutoGroup {
             }
         return cats.mapNotNull { (key, c) ->
             val list = buckets[key] ?: return@mapNotNull null
-            Proposal(c.name, c.icon, c.color, list.sortedBy { Repo.labelOf(it).lowercase() })
+            Proposal(t(c.name), c.icon, c.color, list.sortedBy { Repo.labelOf(it).lowercase() })
         }
     }
 }

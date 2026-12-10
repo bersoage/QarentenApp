@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,11 +84,11 @@ private val grey = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation
 private val mono = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 /** Temas de íconos. */
-val IconThemes = listOf(
-    "ORIGINAL" to "Original",
-    "ROUND" to "Redondos",
-    "SQUARE" to "Cuadrados",
-    "MONO" to "Monocromo",
+val IconThemes get() = listOf(
+    "ORIGINAL" to t(R.string.icons_original),
+    "ROUND" to t(R.string.icons_round),
+    "SQUARE" to t(R.string.icons_square),
+    "MONO" to t(R.string.icons_mono),
 )
 
 /** Colores de tema de los grupos (fondo, primer plano). */
@@ -151,7 +154,7 @@ fun AppIcon(
             ) {
                 Icon(
                     if (pending) Icons.Filled.Download else Icons.Filled.AcUnit,
-                    contentDescription = if (pending) "Pendiente" else "Congelada",
+                    contentDescription = if (pending) t(R.string.pending) else t(R.string.frozen),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(bs * 0.62f),
                 )
@@ -185,19 +188,18 @@ fun SystemConfirmDialog(req: SystemConfirm, onDismiss: () -> Unit) {
     val names = req.system.map { app.qarentenapp.core.Repo.labelOf(it) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("⚠️ Ojo: " + if (names.size == 1) "es una app del sistema" else "hay ${names.size} apps del sistema") },
+        title = { Text(tp(R.plurals.system_warn_title, names.size, names.size)) },
         text = {
             androidx.compose.foundation.layout.Column {
                 Text(
-                    (if (names.size == 1) "«${names[0]}»" else names.joinToString(", ") { "«$it»" }) +
-                        ". Congelar apps del sistema puede hacer que algo del celular deje de funcionar (notificaciones, cámara, llamadas…). ¿Congelar igual?"
+                    t(R.string.system_warn_text, names.joinToString(", ") { t(R.string.quoted, it) })
                 )
                 androidx.compose.foundation.layout.Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp).clickable { dontAsk = !dontAsk },
                 ) {
                     androidx.compose.material3.Checkbox(checked = dontAsk, onCheckedChange = { dontAsk = it })
-                    Text(if (names.size == 1) "No volver a preguntar por esta app" else "No volver a preguntar por estas apps", fontSize = 14.sp)
+                    Text(if (names.size == 1) t(R.string.dont_ask_app) else t(R.string.dont_ask_apps), fontSize = 14.sp)
                 }
             }
         },
@@ -205,8 +207,8 @@ fun SystemConfirmDialog(req: SystemConfirm, onDismiss: () -> Unit) {
             androidx.compose.material3.TextButton(onClick = {
                 if (dontAsk) app.qarentenapp.core.Repo.ackSystem(req.system)
                 req.run(); onDismiss()
-            }) { Text("Congelar igual") }
+            }) { Text(t(R.string.freeze_anyway)) }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancelar") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(t(R.string.cancel)) } },
     )
 }

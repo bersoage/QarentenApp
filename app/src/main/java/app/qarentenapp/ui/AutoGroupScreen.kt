@@ -1,5 +1,9 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,8 +66,8 @@ fun AutoGroupScreen(vm: MainViewModel, done: () -> Unit) {
 
     Column {
         TopAppBar(
-            title = { Text("Auto agrupar") },
-            navigationIcon = { IconButton(onClick = done) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Cancelar") } },
+            title = { Text(t(R.string.auto_group)) },
+            navigationIcon = { IconButton(onClick = done) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t(R.string.cancel)) } },
         )
         LazyColumn(
             Modifier.weight(1f),
@@ -72,8 +76,8 @@ fun AutoGroupScreen(vm: MainViewModel, done: () -> Unit) {
         ) {
             item {
                 Text(
-                    if (proposals.isEmpty()) "No encontré apps para agrupar: puede que ya estén todas en grupos o que no las reconozca. Podés armar los grupos a mano."
-                    else "Esto es una propuesta. Destildá lo que no quieras y cambiá los nombres si querés. No se congela nada.",
+                    if (proposals.isEmpty()) t(R.string.autogroup_none)
+                    else t(R.string.autogroup_intro),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -111,7 +115,7 @@ fun AutoGroupScreen(vm: MainViewModel, done: () -> Unit) {
             }
             item {
                 Text(
-                    "Las apps que no reconozco quedan afuera: las podés sumar a mano. Si ya tenés un grupo con el mismo nombre, se agregan ahí.",
+                    t(R.string.autogroup_footer),
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -121,7 +125,7 @@ fun AutoGroupScreen(vm: MainViewModel, done: () -> Unit) {
             enabled = chosen.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
-            Text(if (chosen.size == 1) "Crear 1 grupo" else "Crear ${chosen.size} grupos", fontWeight = FontWeight.SemiBold)
+            Text(tp(R.plurals.create_groups, chosen.size, chosen.size), fontWeight = FontWeight.SemiBold)
         }
     }
 }

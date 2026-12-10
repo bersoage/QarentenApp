@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -16,16 +19,16 @@ val Navy = Color(0xFF001A5C)
 val Ice = Color(0xFF3FD0F5)
 
 /** Colores de acento: nombre, tono para fondo claro, tono para fondo oscuro. */
-val Accents: List<Triple<String, Color, Color>> = listOf(
-    Triple("Azul hielo", Color(0xFF2F5E8E), Color(0xFF8CC0F2)),
-    Triple("Celeste", Color(0xFF0B6FA8), Color(0xFF7FD3F5)),
-    Triple("Verde", Color(0xFF2E7D3A), Color(0xFF8FD39A)),
-    Triple("Violeta", Color(0xFF6A4FB3), Color(0xFFC3B1F5)),
-    Triple("Rosa", Color(0xFFA3346B), Color(0xFFF5A8CB)),
-    Triple("Naranja", Color(0xFFB4531F), Color(0xFFF7B48A)),
-    Triple("Rojo", Color(0xFFB3261E), Color(0xFFFFB4AB)),
-    Triple("Dorado", Color(0xFF8A6A12), Color(0xFFE8C66A)),
-    Triple("Lavanda", Color(0xFFCDB4F7), Color(0xFFCCB7F6)),
+val Accents: List<Triple<String, Color, Color>> get() = listOf(
+    Triple(t(R.string.accent_ice), Color(0xFF2F5E8E), Color(0xFF8CC0F2)),
+    Triple(t(R.string.accent_sky), Color(0xFF0B6FA8), Color(0xFF7FD3F5)),
+    Triple(t(R.string.accent_green), Color(0xFF2E7D3A), Color(0xFF8FD39A)),
+    Triple(t(R.string.accent_violet), Color(0xFF6A4FB3), Color(0xFFC3B1F5)),
+    Triple(t(R.string.accent_pink), Color(0xFFA3346B), Color(0xFFF5A8CB)),
+    Triple(t(R.string.accent_orange), Color(0xFFB4531F), Color(0xFFF7B48A)),
+    Triple(t(R.string.accent_red), Color(0xFFB3261E), Color(0xFFFFB4AB)),
+    Triple(t(R.string.accent_gold), Color(0xFF8A6A12), Color(0xFFE8C66A)),
+    Triple(t(R.string.accent_lavender), Color(0xFFCDB4F7), Color(0xFFCCB7F6)),
 )
 
 /** Lavanda: el color de la marca pastel (por defecto). */
@@ -56,12 +59,12 @@ private val Backgrounds = mapOf(
 )
 
 /** Nombres de los fondos, en el orden de Ajustes. */
-val BackgroundNames = listOf(
-    "AUTO" to "Según el sistema", "PASTEL_LIGHT" to "Claro pastel", "PASTEL_DARK" to "Oscuro pastel",
-    "LIGHT" to "Claro hielo", "NAVY" to "Azul noche", "CHARCOAL" to "Gris carbón", "OLED" to "Negro OLED",
+val BackgroundNames get() = listOf(
+    "AUTO" to t(R.string.bg_auto), "PASTEL_LIGHT" to t(R.string.bg_pastel_light), "PASTEL_DARK" to t(R.string.bg_pastel_dark),
+    "LIGHT" to t(R.string.bg_light), "NAVY" to t(R.string.bg_navy), "CHARCOAL" to t(R.string.bg_charcoal), "OLED" to t(R.string.bg_oled),
 )
 /** De noche (con «Según el sistema»): los fondos oscuros. */
-val DarkStyleNames = BackgroundNames.filter { it.first in setOf("PASTEL_DARK", "NAVY", "CHARCOAL", "OLED") }
+val DarkStyleNames get() = BackgroundNames.filter { it.first in setOf("PASTEL_DARK", "NAVY", "CHARCOAL", "OLED") }
 
 private fun isLightStyle(style: String) = style == "LIGHT" || style == "PASTEL_LIGHT"
 

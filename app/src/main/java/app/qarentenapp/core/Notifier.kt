@@ -1,5 +1,8 @@
 package app.qarentenapp.core
 
+import app.qarentenapp.t
+import app.qarentenapp.tp
+
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -43,11 +46,11 @@ object Notifier {
     private fun channels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_ACTIVE, "Apps activas", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Apps que descongelaste y podés volver a congelar"
+        nm.createNotificationChannel(NotificationChannel(CH_ACTIVE, t(R.string.ch_active), NotificationManager.IMPORTANCE_LOW).apply {
+            description = t(R.string.ch_active_desc)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_UPDATES, "Apps actualizadas", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Apps en cuarentena que se activaron por una actualización"
+        nm.createNotificationChannel(NotificationChannel(CH_UPDATES, t(R.string.ch_updated), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = t(R.string.ch_updated_desc)
         })
     }
 
@@ -77,7 +80,7 @@ object Notifier {
         val names = active.map { Repo.labelOf(it) }
         val b = NotificationCompat.Builder(context, CH_ACTIVE)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(if (active.size == 1) "1 app activa" else "${active.size} apps activas")
+            .setContentTitle(tp(R.plurals.n_active, active.size, active.size))
             .setContentText(names.joinToString(", "))
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomBigContentView(content)
@@ -85,7 +88,7 @@ object Notifier {
             .setOngoing(s.notifOngoing)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-            .addAction(0, "Congelar todas", broadcast(context, ACTION_FREEZE_ALL, null, 1))
+            .addAction(0, t(R.string.freeze_all), broadcast(context, ACTION_FREEZE_ALL, null, 1))
         runCatching { nm.notify(ID_ACTIVE, b.build()) }
     }
 
@@ -123,7 +126,7 @@ object Notifier {
             val row = RemoteViews(context.packageName, R.layout.notif_row)
             runCatching { row.setImageViewBitmap(R.id.r_icon, Bitmaps.app(p, frozen, 96)) }
             row.setTextViewText(R.id.r_label, Repo.labelOf(p))
-            row.setTextViewText(R.id.r_action, if (frozen) "🔥 Descongelar" else "❄️ Congelar")
+            row.setTextViewText(R.id.r_action, if (frozen) t(R.string.n_unfreeze) else t(R.string.n_freeze))
             row.setOnClickPendingIntent(R.id.r_action, toggle(context, p, 200 + i))
             row.setOnClickPendingIntent(R.id.r_root, launch(context, p, 300 + i))
             rv.addView(R.id.n_list, row)
@@ -136,19 +139,19 @@ object Notifier {
         if (pkgs.isEmpty() || !allowed(context)) return
         channels(context)
         val names = pkgs.map { Repo.labelOf(it) }
-        val text = if (pkgs.size == 1) "${names[0]} estaba en cuarentena pero se actualizó y quedó activa."
-        else "${pkgs.size} apps estaban en cuarentena y quedaron activas: ${names.joinToString(", ")}"
+        val text = if (pkgs.size == 1) t(R.string.n_updated_one, names[0])
+        else t(R.string.n_updated_many, pkgs.size, names.joinToString(", "))
         val open = PendingIntent.getActivity(context, 2, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(context, CH_UPDATES)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("¿Volver a poner en cuarentena?")
+            .setContentTitle(t(R.string.n_requarantine_q))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)
             .setAutoCancel(true)
-            .addAction(0, "Volver a congelar", broadcastMany(context, ACTION_REQUARANTINE, pkgs, 3))
-            .addAction(0, "Dejar activas", broadcastMany(context, ACTION_IGNORE_UPDATES, pkgs, 4))
+            .addAction(0, t(R.string.refreeze), broadcastMany(context, ACTION_REQUARANTINE, pkgs, 3))
+            .addAction(0, t(R.string.keep_active), broadcastMany(context, ACTION_IGNORE_UPDATES, pkgs, 4))
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(ID_UPDATES, n) }
     }
@@ -197,11 +200,11 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         val all = Repo.config.value.active
                         val skip = GroupLock.blockedApps(all)
                         Repo.setFrozen(all - skip, true, Origin.NOTIFICATION)
-                        if (skip.isNotEmpty()) Repo.say("${skip.size} app(s) protegidas quedaron activas")
+                        if (skip.isNotEmpty()) Repo.say(t(R.string.n_protected_left, skip.size))
                     }
                     Notifier.ACTION_TOGGLE -> intent.getStringExtra(Notifier.EXTRA_PKG)?.let { p ->
                         // La notificación pudo quedar vieja: si ahora está protegida, no se toca
-                        if (GroupLock.needsForApps(listOf(p))) Repo.say("${Repo.labelOf(p)} está protegida: abrila desde Q'app")
+                        if (GroupLock.needsForApps(listOf(p))) Repo.say(t(R.string.n_protected_open, Repo.labelOf(p)))
                         else Repo.toggle(p, Origin.NOTIFICATION)
                     }
                     Notifier.ACTION_REQUARANTINE -> {

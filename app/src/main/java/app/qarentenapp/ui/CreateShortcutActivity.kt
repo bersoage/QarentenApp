@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -48,6 +51,8 @@ import kotlinx.coroutines.launch
  *  - Grupo de Q'app, App de Q'app, Cajón de cuarentena.
  */
 open class CreateShortcutActivity : ComponentActivity() {
+    override fun attachBaseContext(base: android.content.Context) { super.attachBaseContext(app.qarentenapp.Lang.wrap(base)) }
+
 
     open val kind: String = "group"
 
@@ -72,23 +77,23 @@ open class CreateShortcutActivity : ComponentActivity() {
         var toggle by remember { mutableStateOf(false) }
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.systemBarsPadding()) {
-                Text("Acceso directo de grupo", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(20.dp))
+                Text(t(R.string.group_shortcut), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(20.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().clickable { toggle = !toggle }.padding(horizontal = 20.dp, vertical = 4.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Congelar o activar de un toque")
+                        Text(t(R.string.one_tap_toggle))
                         Text(
-                            if (toggle) "El acceso cambia el estado del grupo entero sin abrir nada"
-                            else "El acceso abre la ventana del grupo con sus apps y candados",
+                            if (toggle) t(R.string.shortcut_toggle_hint)
+                            else t(R.string.shortcut_window_hint),
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Switch(checked = toggle, onCheckedChange = { toggle = it })
                 }
                 if (config.groups.isEmpty()) Text(
-                    "Todavía no tenés grupos. Creá uno en Q'app.", modifier = Modifier.padding(20.dp),
+                    t(R.string.no_groups_create_in_app), modifier = Modifier.padding(20.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 LazyColumn {
@@ -120,10 +125,10 @@ open class CreateShortcutActivity : ComponentActivity() {
             .sortedWith(compareByDescending<app.qarentenapp.data.AppEntry> { it.frozen }.thenBy { it.label.lowercase() })
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.systemBarsPadding()) {
-                Text("Acceso directo de app", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 20.dp, top = 20.dp))
-                Text("Abre la app y la descongela si hace falta. Primero aparecen las congeladas.",
+                Text(t(R.string.app_shortcut), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 20.dp, top = 20.dp))
+                Text(t(R.string.app_shortcut_hint),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
-                OutlinedTextField(query, { query = it }, placeholder = { Text("Buscar app") }, singleLine = true,
+                OutlinedTextField(query, { query = it }, placeholder = { Text(t(R.string.search_app)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
                 LazyColumn {
                     items(list, key = { it.pkg }) { a ->

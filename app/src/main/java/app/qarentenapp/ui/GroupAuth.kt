@@ -1,5 +1,8 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.R
+import app.qarentenapp.t
+
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.biometric.BiometricManager
@@ -58,7 +61,7 @@ object Biometrics {
             override fun onAuthenticationError(code: Int, msg: CharSequence) = onCancel()
         }
         val b = BiometricPrompt.PromptInfo.Builder().setTitle(title).setSubtitle("Q'app")
-        if (device) b.setAllowedAuthenticators(DEVICE) else b.setAllowedAuthenticators(BIO).setNegativeButtonText("Cancelar")
+        if (device) b.setAllowedAuthenticators(DEVICE) else b.setAllowedAuthenticators(BIO).setNegativeButtonText(t(R.string.cancel))
         BiometricPrompt(a, ContextCompat.getMainExecutor(a), cb).authenticate(b.build())
     }
 }

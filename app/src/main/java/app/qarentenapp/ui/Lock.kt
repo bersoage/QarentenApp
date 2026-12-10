@@ -1,5 +1,7 @@
 package app.qarentenapp.ui
 
+import app.qarentenapp.t
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +55,7 @@ fun LockScreen(onUnlock: (String) -> Boolean) {
     ) {
         Image(painterResource(R.drawable.marca_q), null, Modifier.height(140.dp))
         Spacer(Modifier.height(24.dp))
-        Text("Ingresá la contraseña para desbloquear", color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
+        Text(t(R.string.enter_password), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             value = text, onValueChange = { text = it; error = false },
@@ -61,11 +63,11 @@ fun LockScreen(onUnlock: (String) -> Boolean) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { error = !onUnlock(text) }),
             isError = error,
-            supportingText = { if (error) Text("Contraseña incorrecta") },
+            supportingText = { if (error) Text(t(R.string.wrong_password)) },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { error = !onUnlock(text) }, modifier = Modifier.fillMaxWidth()) { Text("Desbloquear") }
+        Button(onClick = { error = !onUnlock(text) }, modifier = Modifier.fillMaxWidth()) { Text(t(R.string.unlock)) }
     }
 }
 
@@ -86,7 +88,7 @@ fun PasswordDialog(onCancel: () -> Unit, onOk: () -> Unit) {
     }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Contraseña") },
+        title = { Text(t(R.string.password)) },
         text = {
             OutlinedTextField(
                 value = text, onValueChange = { text = it; error = false },
@@ -94,11 +96,11 @@ fun PasswordDialog(onCancel: () -> Unit, onOk: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
                 isError = error,
-                supportingText = { if (error) Text("Contraseña incorrecta", color = MaterialTheme.colorScheme.error) },
+                supportingText = { if (error) Text(t(R.string.wrong_password), color = MaterialTheme.colorScheme.error) },
             )
         },
-        confirmButton = { TextButton(onClick = { submit() }) { Text("Aceptar") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancelar") } },
+        confirmButton = { TextButton(onClick = { submit() }) { Text(t(R.string.ok)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(t(R.string.cancel)) } },
     )
 }
 
@@ -110,13 +112,13 @@ fun SetPasswordDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var err by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Contraseña") },
+        title = { Text(t(R.string.password)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(a, { a = it; err = null }, label = { Text("Contraseña") }, singleLine = true,
+                OutlinedTextField(a, { a = it; err = null }, label = { Text(t(R.string.password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                OutlinedTextField(b, { b = it; err = null }, label = { Text("Confirmar contraseña") }, singleLine = true,
+                OutlinedTextField(b, { b = it; err = null }, label = { Text(t(R.string.confirm_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                 if (err != null) Text(err!!, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
@@ -125,14 +127,14 @@ fun SetPasswordDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
         confirmButton = {
             TextButton(onClick = {
                 err = when {
-                    a.length < 4 -> "Tiene que tener al menos 4 caracteres"
-                    a != b -> "Las contraseñas no son iguales"
+                    a.length < 4 -> t(R.string.password_short)
+                    a != b -> t(R.string.password_mismatch)
                     else -> null
                 }
                 if (err == null) onSave(a)
-            }) { Text("Guardar") }
+            }) { Text(t(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(t(R.string.cancel)) } },
     )
 }
 
@@ -140,7 +142,7 @@ fun SetPasswordDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
 @Composable
 fun DeviceLockScreen(onUnlocked: () -> Unit) {
     val state = remember { AuthState() }
-    fun ask() = state.ask("Desbloquear Q'app", onOk = onUnlocked)
+    fun ask() = state.ask(t(R.string.unlock_app), onOk = onUnlocked)
     androidx.compose.runtime.LaunchedEffect(Unit) { ask() }
     AuthGate(state)
     Column(
@@ -150,8 +152,8 @@ fun DeviceLockScreen(onUnlocked: () -> Unit) {
     ) {
         Image(painterResource(R.drawable.marca_q), null, Modifier.height(140.dp))
         Spacer(Modifier.height(24.dp))
-        Text("Q'app está bloqueada", color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
+        Text(t(R.string.app_locked), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { ask() }) { Text("Desbloquear") }
+        Button(onClick = { ask() }) { Text(t(R.string.unlock)) }
     }
 }
